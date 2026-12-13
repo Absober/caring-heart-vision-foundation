@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal | Caring Heart Vision Foundation</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css?v=20261211">
+  <style>body{background:#f7f4f4;font-family:system-ui,-apple-system,Segoe UI,sans-serif}</style>
+</head>
+<body>
+  <div class="login-shell" id="loginShell">
+    <div class="login-card">
+      <div class="brand" style="margin-bottom:18px">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.35-9.5-9C1.1 9 2 5.9 4.6 4.2c2.1-1.4 5-.9 6.8 1l.6.6.6-.6c1.8-1.9 4.7-2.4 6.8-1C22 5.9 22.9 9 21.5 12c-2 4.65-9.5 9-9.5 9z" fill="currentColor" stroke="none"/></svg></div>
+        <div class="brand-name">Caring Heart Vision<span>Admin Portal</span></div>
+      </div>
+      <div id="setupBlock" class="hidden">
+        <h1>Initial Setup</h1>
+        <p>Create the first administrator account. This is only available before any admin exists.</p>
+        <form id="setupForm">
+          <div class="field"><label>Full name</label><input id="suName" required></div>
+          <div class="field mt-16"><label>Email</label><input id="suEmail" type="email" required></div>
+          <div class="field mt-16"><label>Password (min 10 chars)</label><input id="suPass" type="password" minlength="10" required></div>
+          <div class="field mt-16"><label>Role</label><select id="suRole"><option value="founder">Founder / Administrator</option><option value="chairperson">Chairperson / Administrator</option></select></div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Create Admin Account</button></div>
+          <div class="form-msg" id="setupMsg"></div>
+        </form>
+      </div>
+      <div id="loginBlock">
+        <h1>Sign in</h1>
+        <p>Secure access for authorized foundation administrators.</p>
+        <form id="loginForm">
+          <div class="field"><label>Email</label><input id="liEmail" type="email" required autocomplete="username"></div>
+          <div class="field mt-16"><label>Password</label><input id="liPass" type="password" required autocomplete="current-password"></div>
+          <div class="form-actions"><button class="btn btn-primary" type="submit">Sign In</button></div>
+          <div class="form-msg" id="loginMsg"></div>
+        </form>
+      </div>
+      <p style="margin-top:18px;font-size:.82rem"><a href="/">← Back to website</a></p>
+    </div>
+  </div>
+
+  <div class="admin-shell" id="adminShell">
+    <aside class="admin-side">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.35-9.5-9C1.1 9 2 5.9 4.6 4.2c2.1-1.4 5-.9 6.8 1l.6.6.6-.6c1.8-1.9 4.7-2.4 6.8-1C22 5.9 22.9 9 21.5 12c-2 4.65-9.5 9-9.5 9z" fill="currentColor" stroke="none"/></svg></div>
+        <div class="brand-name">Caring Heart Vision<span>Admin Portal</span></div>
+      </div>
+      <nav class="admin-nav" id="adminNav">
+        <button data-panel="dashboard" class="active">Overview</button>
+        <button data-panel="programs">Programs</button>
+        <button data-panel="projects">Projects</button>
+        <button data-panel="donations">Donations</button>
+        <button data-panel="volunteers">Volunteers</button>
+        <button data-panel="partnerships">Partnerships</button>
+        <button data-panel="events">Events</button>
+        <button data-panel="news">News</button>
+        <button data-panel="stories">Stories</button>
+        <button data-panel="media">Media</button>
+        <button data-panel="impact">Impact Stats</button>
+        <button data-panel="leadership">Leadership</button>
+        <button data-panel="products">Store / Products</button>
+        <button data-panel="orders">Orders</button>
+        <button data-panel="reports">Reports</button>
+        <button data-panel="contacts">Contact Messages</button>
+        <button data-panel="newsletter">Newsletter</button>
+        <button data-panel="settings">Settings</button>
+        <button data-panel="users">Users</button>
+        <button data-panel="audit">Audit Logs</button>
+      </nav>
+      <div style="margin-top:24px">
+        <a href="/" style="color:#f0b0b0;font-size:.84rem;font-family:system-ui,sans-serif">View website</a>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <div class="admin-top">
+        <div>
+          <h1 id="panelTitle">Overview</h1>
+          <div class="admin-user" id="adminUserLabel"></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
+          <button class="btn btn-primary btn-sm" id="logoutBtn">Sign out</button>
+        </div>
+      </div>
+
+      <div class="panel show" id="panel-dashboard">
+        <div class="admin-stats" id="statsGrid"></div>
+        <div class="admin-card">
+          <h3 style="margin-bottom:10px">Welcome</h3>
+          <p style="color:#5a5252;font-family:system-ui,sans-serif;font-size:.92rem;margin:0">Use this dashboard to manage website content, applications, donations, events, products, and reports. All actions are recorded in the audit log.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-programs"><div class="panel-head"><h2>Programs</h2><button class="btn btn-primary btn-sm" id="newProgramBtn">New Program</button></div><div id="programFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody id="programsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-projects"><div class="panel-head"><h2>Projects</h2><button class="btn btn-primary btn-sm" id="newProjectBtn">New Project</button></div><div id="projectFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Category</th><th>Location</th><th>Actions</th></tr></thead><tbody id="projectsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-donations"><div class="panel-head"><h2>Donations / Pledges</h2></div><div class="table-wrap"><table><thead><tr><th>Ref</th><th>Donor</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="donationsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-volunteers"><div class="panel-head"><h2>Volunteer Applications</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Interests</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="volunteersTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-partnerships"><div class="panel-head"><h2>Partnership Inquiries</h2></div><div class="table-wrap"><table><thead><tr><th>Organization</th><th>Contact</th><th>Type</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="partnershipsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-events"><div class="panel-head"><h2>Events</h2><button class="btn btn-primary btn-sm" id="newEventBtn">New Event</button></div><div id="eventFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Location</th><th>Actions</th></tr></thead><tbody id="eventsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-news"><div class="panel-head"><h2>News</h2><button class="btn btn-primary btn-sm" id="newNewsBtn">New News</button></div><div id="newsFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="newsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-stories"><div class="panel-head"><h2>Stories</h2><button class="btn btn-primary btn-sm" id="newStoryBtn">New Story</button></div><div id="storyFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Consent</th><th>Safeguarding</th><th>Status</th><th>Actions</th></tr></thead><tbody id="storiesTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-media"><div class="panel-head"><h2>Media</h2><button class="btn btn-primary btn-sm" id="newMediaBtn">Add Media</button></div><div id="mediaFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Kind</th><th>Category</th><th>Visible</th><th>Actions</th></tr></thead><tbody id="mediaTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-impact"><div class="panel-head"><h2>Impact Statistics</h2><button class="btn btn-primary btn-sm" id="newImpactBtn">New Stat</button></div><div id="impactFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Label</th><th>Value</th><th>Period</th><th>Verification</th><th>Public</th><th>Actions</th></tr></thead><tbody id="impactTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-leadership"><div class="panel-head"><h2>Leadership</h2><button class="btn btn-primary btn-sm" id="newLeaderBtn">Add Leader</button></div><div id="leaderFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Position</th><th>Visible</th><th>Actions</th></tr></thead><tbody id="leadershipTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-products"><div class="panel-head"><h2>Products</h2><button class="btn btn-primary btn-sm" id="newProductBtn">New Product</button></div><div id="productFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Price</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-orders"><div class="panel-head"><h2>Orders</h2></div><div class="table-wrap"><table><thead><tr><th>Ref</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ordersTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-reports"><div class="panel-head"><h2>Reports & Documents</h2><button class="btn btn-primary btn-sm" id="newReportBtn">New Report</button></div><div id="reportFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Period</th><th>Public</th><th>Actions</th></tr></thead><tbody id="reportsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-contacts"><div class="panel-head"><h2>Contact Messages</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Subject</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="contactsTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-newsletter"><div class="panel-head"><h2>Newsletter Subscribers</h2></div><div class="table-wrap"><table><thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Date</th></tr></thead><tbody id="newsletterTable"></tbody></table></div></div>
+
+      <div class="panel" id="panel-settings"><div class="panel-head"><h2>Website Settings</h2></div>
+        <div class="admin-card">
+          <form id="settingsForm" class="admin-form">
+            <div><label>Organization Name</label><input name="org_name"></div>
+            <div><label>Motto</label><input name="motto"></div>
+            <div><label>Location</label><input name="location"></div>
+            <div><label>Phone</label><input name="phone"></div>
+            <div><label>Email</label><input name="email"></div>
+            <div><label>WhatsApp (number)</label><input name="whatsapp"></div>
+            <div><label>Facebook URL</label><input name="facebook"></div>
+            <div><label>Instagram URL</label><input name="instagram"></div>
+            <div><label>TikTok URL</label><input name="tiktok"></div>
+            <div><label>YouTube URL</label><input name="youtube"></div>
+            <div><label>Donation Number (Mobile Money)</label><input name="donation_number"></div>
+            <div><label>Donation Name</label><input name="donation_name"></div>
+            <div class="full"><label>Google Maps Embed URL</label><input name="map_embed"></div>
+            <div class="full form-actions"><button class="btn btn-primary" type="submit">Save Settings</button><span id="settingsMsg" style="font-size:.85rem;color:#666"></span></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-users"><div class="panel-head"><h2>Users (Founder only)</h2></div>
+        <div id="userFormWrap" class="admin-card" style="margin-bottom:18px">
+          <h3 style="margin-bottom:12px">Create Admin User</h3>
+          <form id="userForm" class="admin-form">
+            <div><label>Name</label><input name="name" required></div>
+            <div><label>Email</label><input name="email" type="email" required></div>
+            <div><label>Password (min 10 chars)</label><input name="password" type="password" minlength="10" required></div>
+            <div><label>Role</label><select name="role"><option value="chairperson">Chairperson / Administrator</option><option value="founder">Founder / Administrator</option></select></div>
+            <div class="full form-actions"><button class="btn btn-primary" type="submit">Create User</button><span id="userMsg" style="font-size:.85rem;color:#666"></span></div>
+          </form>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Actions</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+      </div>
+
+      <div class="panel" id="panel-audit"><div class="panel-head"><h2>Audit Logs</h2></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody id="auditTable"></tbody></table></div></div>
+    </main>
+  </div>
+  <script src="/js/admin.js?v=20261213b"></script>
+</body>
+</html>
