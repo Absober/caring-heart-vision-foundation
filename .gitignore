@@ -1,10 +1,34 @@
+# OS / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+
+# .NET (legacy)
 bin/
 obj/
+TestResults/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.log
+
+# Local data / secrets
 *.db
 *.db-shm
 *.db-wal
-data/
-.vs/
-*.user
-*.suo
-TestResults/
+backend/data/
+.env
+.env.*
+!.env.example

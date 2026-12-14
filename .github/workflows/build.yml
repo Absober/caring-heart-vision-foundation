@@ -9,19 +9,46 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  backend:
+    name: Backend (FastAPI)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          dotnet-version: 9.0.x
+          python-version: "3.12"
 
-      - name: Restore dependencies
-        run: dotnet restore src/Chvf.Api/Chvf.Api.csproj
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Syntax check
+        run: python -m compileall app
+
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
 
       - name: Build
-        run: dotnet build src/Chvf.Api/Chvf.Api.csproj --configuration Release --no-restore
+        run: npm run build
