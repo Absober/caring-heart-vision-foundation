@@ -247,3 +247,21 @@ tr:hover td{background:#fffafa}
   .footer-bottom{flex-direction:column}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto !important}}
+
+/* Contact page (structured) */
+.contact-trust{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:22px}
+.contact-trust-item{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem;color:#4a3f3f}
+.contact-trust-dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(178,31,45,.10);flex:0 0 10px}
+.contact-main-grid{align-items:start}
+.contact-form-card{background:#fff}
+.contact-side .donate-box{height:auto}
+.contact-detail-card{padding:14px 0;border-bottom:1px solid var(--line)}
+.contact-detail-card:last-of-type{border-bottom:none}
+.contact-detail-label{display:block;font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7a6a6a;margin-bottom:6px}
+.contact-detail-value{display:block;font-size:1rem;font-weight:700;color:var(--dark);line-height:1.5;word-break:break-word}
+.contact-detail-note{display:block;margin-top:6px;font-size:.88rem;color:#6a5f5f;line-height:1.7}
+.contact-map-wrap{border-radius:16px;overflow:hidden;border:1px solid var(--line);min-height:320px;background:#eee}
+.contact-faq-grid .card-body p{color:#5a4f4f}
+@media (max-width: 900px){
+  .contact-main-grid{grid-template-columns:1fr}
+}
