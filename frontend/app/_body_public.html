@@ -21,13 +21,17 @@
         <a href="#store" data-route="store" data-i18n="nav.store">Store</a>
         <a href="#get-involved" data-route="get-involved" data-i18n="nav.getInvolved">Get Involved</a>
         <a href="#contact" data-route="contact" data-i18n="nav.contact">Contact</a>
-        <a class="btn btn-primary btn-sm mobile-donate" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
+        <div class="nav-action-buttons">
+          <a class="btn btn-outline btn-sm mobile-partner" href="#partnership" data-route="partnership" data-i18n="nav.partnerShort">Partner</a>
+          <a class="btn btn-primary btn-sm mobile-donate" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
+        </div>
       </nav>
       <div class="nav-actions">
         <div class="lang-toggle" aria-label="Language selector">
           <button type="button" class="lang-btn active" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="sw">SW</button>
         </div>
+        <a class="btn btn-outline btn-sm desktop-partner" href="#partnership" data-route="partnership" data-i18n="nav.partnerShort">Partner</a>
         <a class="btn btn-primary btn-sm desktop-donate" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
       </div>
     </div>
@@ -44,7 +48,8 @@
             <p data-i18n="hero.lead">Caring Heart Vision Foundation is a humanitarian non-profit dedicated to restoring dignity, hope, and opportunity for vulnerable children, people with disabilities, and communities in need.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="#donate" data-route="donate" data-i18n="hero.cta1">Donate Now</a>
-              <a class="btn btn-outline-white" href="#get-involved" data-route="get-involved" data-i18n="hero.cta2">Become a Volunteer</a>
+              <a class="btn btn-outline-white" href="#partnership" data-route="partnership" data-i18n="hero.ctaPartner">Partner With Us</a>
+              <a class="btn btn-ghost-light" href="#get-involved" data-route="get-involved" data-i18n="hero.cta2">Become a Volunteer</a>
             </div>
             <div class="hero-trust">
               <div class="hero-trust-item"><strong data-i18n="hero.trust1t">Community-Led</strong><span data-i18n="hero.trust1d">Rooted in Mbeya</span></div>
@@ -139,7 +144,7 @@
           </div>
           <div class="cta-actions">
             <a class="btn btn-white" href="#donate" data-route="donate" data-i18n="donate.ctaBtn">Donate Now</a>
-            <a class="btn btn-outline-white" href="#get-involved" data-route="get-involved" data-i18n="donate.partnerBtn">Partner With Us</a>
+            <a class="btn btn-outline-white" href="#partnership" data-route="partnership" data-i18n="donate.partnerBtn">Partner With Us</a>
           </div>
         </div>
       </section>
@@ -402,6 +407,9 @@
               <div class="value-item mt-16"><span class="dot"></span><span data-i18n="donate.way2">Sponsoring a child, activity, or community outreach</span></div>
               <div class="value-item mt-16"><span class="dot"></span><span data-i18n="donate.way3">Partnering as an organization, church, or business</span></div>
               <div class="value-item mt-16"><span class="dot"></span><span data-i18n="donate.way4">Volunteering your time and skills</span></div>
+              <div class="cta-actions mt-24">
+                <a class="btn btn-outline btn-sm" href="#partnership" data-route="partnership" data-i18n="nav.partner">Partner With Us</a>
+              </div>
             </div>
           </div>
           <div>
@@ -462,24 +470,76 @@
               <div class="form-msg" id="volunteerMsg"></div>
             </form>
           </div>
-          <div class="form-wrap">
-            <p class="eyebrow" data-i18n="involved.partnerEyebrow">Partnership</p>
-            <h3 class="mb-18" data-i18n="involved.partnerTitle">Partnership / sponsorship inquiry</h3>
-            <form id="partnerForm">
-              <div class="form-grid">
-                <div class="field full"><label for="parOrg" data-i18n="involved.orgName">Organization / individual name *</label><input id="parOrg" required></div>
-                <div class="field"><label for="parPerson" data-i18n="involved.contactPerson">Contact person</label><input id="parPerson"></div>
-                <div class="field"><label for="parPhone" data-i18n="form.phone">Phone number</label><input id="parPhone"></div>
-                <div class="field"><label for="parEmail" data-i18n="form.email">Email address</label><input id="parEmail" type="email"></div>
-                <div class="field"><label for="parType" data-i18n="involved.partnerType">Partnership type</label>
-                  <select id="parType"><option value="partnership">Partnership</option><option value="sponsorship">Sponsorship</option><option value="membership">Membership</option><option value="campaign">Campaign collaboration</option><option value="other">Other</option></select>
-                </div>
-                <div class="field full"><label for="parMessage" data-i18n="form.message">Message</label><textarea id="parMessage" placeholder="Tell us how you'd like to partner"></textarea></div>
-                <div class="field full"><label class="form-check"><input type="checkbox" id="parConsent"> <span data-i18n="form.consent">I agree to be contacted by Caring Heart Vision Foundation regarding this submission.</span></label></div>
+          <div>
+            <div class="donate-box">
+              <p class="eyebrow" data-i18n="involved.moreEyebrow">Other Ways to Take Part</p>
+              <h2 class="mb-18" data-i18n="involved.moreTitle">Choose the path that fits you</h2>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="involved.more1">Give a donation or pledge to support our work directly.</span></div>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="involved.more2">Partner with us as an organization, church, business, or sponsor.</span></div>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="involved.more3">Your time and skills make a lasting difference in our community.</span></div>
+              <div class="cta-actions mt-24">
+                <a class="btn btn-primary" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
+                <a class="btn btn-outline" href="#partnership" data-route="partnership" data-i18n="nav.partner">Partner With Us</a>
               </div>
-              <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="involved.partnerSubmit">Send Inquiry</button></div>
-              <div class="form-msg" id="partnerMsg"></div>
-            </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PARTNERSHIP ==================== -->
+    <div class="page hidden" id="page-partnership">
+      <section class="page-hero">
+        <div class="container">
+          <p class="breadcrumb"><a href="#home" data-route="home">Home</a> / <span data-i18n="nav.partner">Partner With Us</span></p>
+          <p class="eyebrow" data-i18n="partner.eyebrow">Build With Us</p>
+          <h1 data-i18n="partner.pageTitle">Let us make a lasting difference together.</h1>
+          <p class="lead" data-i18n="partner.pageLead">We welcome partnerships, sponsorships, memberships, and campaign collaborations with organizations, churches, businesses, and individuals who share our mission.</p>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container grid-2">
+          <div>
+            <div class="donate-box">
+              <p class="eyebrow" data-i18n="partner.infoEyebrow">Ways to Partner</p>
+              <h2 class="mb-18" data-i18n="partner.infoTitle">How we work together</h2>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="partner.way1">Organizational and church partnerships for programs and outreach</span></div>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="partner.way2">Sponsorship of a child, activity, or community project</span></div>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="partner.way3">Membership and campaign collaboration</span></div>
+              <div class="value-item mt-16"><span class="dot"></span><span data-i18n="partner.way4">In-kind support, expertise, or shared resources</span></div>
+              <div class="donate-note">
+                <strong data-i18n="partner.noteTitle">How it works:</strong>
+                <span data-i18n="partner.noteText"> Submit this inquiry and our team will review it and get in touch to discuss next steps. Partnership inquiries are reviewed by an administrator; no commitment is created automatically.</span>
+              </div>
+            </div>
+            <div class="donate-box mt-24">
+              <h3 data-i18n="partner.otherTitle">Looking for a different way to help?</h3>
+              <div class="cta-actions mt-16">
+                <a class="btn btn-primary btn-sm" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
+                <a class="btn btn-outline btn-sm" href="#get-involved" data-route="get-involved" data-i18n="nav.volunteer">Volunteer</a>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="form-wrap">
+              <p class="eyebrow" data-i18n="partner.formEyebrow">Partnership Inquiry Form</p>
+              <h3 class="mb-18" data-i18n="involved.partnerTitle">Partnership / sponsorship inquiry</h3>
+              <form id="partnerForm">
+                <div class="form-grid">
+                  <div class="field full"><label for="parOrg" data-i18n="involved.orgName">Organization / individual name *</label><input id="parOrg" required></div>
+                  <div class="field"><label for="parPerson" data-i18n="involved.contactPerson">Contact person</label><input id="parPerson"></div>
+                  <div class="field"><label for="parPhone" data-i18n="form.phone">Phone number</label><input id="parPhone"></div>
+                  <div class="field"><label for="parEmail" data-i18n="form.email">Email address</label><input id="parEmail" type="email"></div>
+                  <div class="field"><label for="parType" data-i18n="involved.partnerType">Partnership type</label>
+                    <select id="parType"><option value="partnership">Partnership</option><option value="sponsorship">Sponsorship</option><option value="membership">Membership</option><option value="campaign">Campaign collaboration</option><option value="other">Other</option></select>
+                  </div>
+                  <div class="field full"><label for="parMessage" data-i18n="form.message">Message</label><textarea id="parMessage" placeholder="Tell us how you'd like to partner"></textarea></div>
+                  <div class="field full"><label class="form-check"><input type="checkbox" id="parConsent"> <span data-i18n="form.consent">I agree to be contacted by Caring Heart Vision Foundation regarding this submission.</span></label></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="involved.partnerSubmit">Send Inquiry</button></div>
+                <div class="form-msg" id="partnerMsg"></div>
+              </form>
+            </div>
           </div>
         </div>
       </section>
@@ -749,8 +809,8 @@
         <div class="footer-col">
           <h4 data-i18n="footer.getInvolved">Get Involved</h4>
           <a href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
-          <a href="#get-involved" data-route="get-involved" data-i18n="involved.volTitle">Volunteer</a>
-          <a href="#get-involved" data-route="get-involved" data-i18n="involved.partnerTitle">Partner With Us</a>
+          <a href="#get-involved" data-route="get-involved" data-i18n="nav.volunteer">Volunteer</a>
+          <a href="#partnership" data-route="partnership" data-i18n="nav.partner">Partner With Us</a>
           <a href="#store" data-route="store" data-i18n="nav.store">Support Shop</a>
           <a href="#contact" data-route="contact" data-i18n="nav.contact">Contact</a>
         </div>
