@@ -15,6 +15,7 @@
   const money = (n,c='TZS') => c+' '+Number(n||0).toLocaleString('en-US');
 
   function showMsg(id, text, ok=true){ const el=$(id); if(!el) return; el.className='form-msg show '+(ok?'ok':'err'); el.textContent=text; }
+  function showNote(el, text, ok=true){ if(!el) return; el.className='form-note '+(ok?'ok':'err'); el.textContent=text; }
   function toast(msg){ alert(msg); }
 
   // Auth
@@ -27,7 +28,7 @@
       state.user = me.data.user; state.csrf = me.data.csrf || '';
       enterAdmin();
     } catch(e) {
-      $('#loginShell').style.display='grid';
+      $('#loginShell').classList.remove('hidden');
       $('#adminShell').classList.remove('show');
     }
   }
@@ -92,15 +93,24 @@
   $('#logoutBtn').addEventListener('click', async ()=>{ try{ await api('/api/auth/logout',{method:'POST', body:'{}'});}catch(e){} location.reload(); });
 
   function enterAdmin(){
-    $('#loginShell').style.display='none';
+    $('#loginShell').classList.add('hidden');
     $('#adminShell').classList.add('show');
     $('#adminUserLabel').textContent = `${state.user.name} (${state.user.role})`;
-    if (state.user.role !== 'founder') { $('#panel-users').querySelector('#userFormWrap').style.display='none'; }
+    if (state.user.role !== 'founder') { $('#panel-users').querySelector('#userFormWrap').classList.add('hidden'); }
     loadPanel('dashboard');
   }
 
-  // Nav
-  $$('#adminNav button[data-panel]').forEach(btn => btn.addEventListener('click', () => loadPanel(btn.dataset.panel)));
+  // Nav (grouped sidebar + collapsible drawer on small screens)
+  function closeNav(){ $('#adminShell').classList.remove('nav-open'); $('#adminBackdrop').classList.remove('show'); $('#adminNavToggle').setAttribute('aria-expanded','false'); }
+  function toggleNav(){
+    const open = $('#adminShell').classList.toggle('nav-open');
+    $('#adminBackdrop').classList.toggle('show', open);
+    $('#adminNavToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  $('#adminNavToggle').addEventListener('click', toggleNav);
+  $('#adminBackdrop').addEventListener('click', closeNav);
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeNav(); });
+  $$('#adminNav button[data-panel]').forEach(btn => btn.addEventListener('click', () => { closeNav(); loadPanel(btn.dataset.panel); }));
   $('#refreshBtn').addEventListener('click', () => loadPanel(state.panel, true));
 
   function loadPanel(name, force){
@@ -127,22 +137,22 @@
 
   // Generic helpers
   function formHtml(id, fields, values={}, submitLabel='Save'){
-    return `<form id="${id}" class="admin-form">${fields.map(f=>{
+    return `<form id="${id}" class="admin-form"><div class="full form-panel-head"><h3>${esc(submitLabel)}</h3><button type="button" class="btn-xs" data-cancel>Close</button></div>${fields.map(f=>{
       const val = values[f.name] ?? (f.default ?? '');
       if(f.type==='textarea') return `<div class="${f.full?'full':''}"><label>${esc(f.label)}</label><textarea name="${esc(f.name)}">${esc(val)}</textarea></div>`;
       if(f.type==='select') return `<div class="${f.full?'full':''}"><label>${esc(f.label)}</label><select name="${esc(f.name)}">${f.options.map(o=>`<option value="${esc(o.value)}" ${String(val)===String(o.value)?'selected':''}>${esc(o.label)}</option>`).join('')}</select></div>`;
       return `<div class="${f.full?'full':''}"><label>${esc(f.label)}</label><input name="${esc(f.name)}" type="${f.type||'text'}" value="${esc(val)}" ${f.step?`step="${f.step}"`:''} ${f.min?`min="${f.min}"`:''}></div>`;
-    }).join('')}<div class="full form-actions"><button class="btn btn-primary btn-sm" type="submit">${esc(submitLabel)}</button> <button type="button" class="btn btn-outline btn-sm" data-cancel>Cancel</button> <span class="form-note" style="font-size:.82rem;color:#666"></span></div></form>`;
+    }).join('')}<div class="full form-actions"><div class="form-action-buttons"><button class="btn btn-primary" type="submit">${esc(submitLabel)}</button><button type="button" class="btn btn-outline" data-cancel>Cancel</button></div><span class="form-note"></span></div></form>`;
   }
   function bindForm(formId, onSubmit){
     const f = document.getElementById(formId); if(!f) return;
     f.addEventListener('submit', async (e)=>{ e.preventDefault(); const fd = new FormData(f); const obj={}; fd.forEach((v,k)=>obj[k]=v); const note=f.querySelector('.form-note');
-      try{ await onSubmit(obj); if(note){note.textContent='Saved.'; note.style.color='#1f6a3a';} } catch(err){ if(note){note.textContent=err.message; note.style.color='#a12a2a';} else toast(err.message); }
+      try{ await onSubmit(obj); showNote(note, 'Saved.', true); } catch(err){ if(note) showNote(note, err.message, false); else toast(err.message); }
     });
-    const cancel = f.querySelector('[data-cancel]'); if(cancel) cancel.addEventListener('click', ()=>{ f.parentElement.innerHTML=''; });
+    $$('[data-cancel]', f).forEach(btn => btn.addEventListener('click', ()=>{ f.parentElement.innerHTML=''; }));
   }
   function statusSel(id, current, options, endpoint, reload){
-    return `<select data-status data-endpoint="${esc(endpoint)}" data-id="${id}" style="padding:6px 8px;border-radius:8px;border:1px solid #ddd;font-size:.78rem">${options.map(o=>`<option value="${o}" ${o===current?'selected':''}>${o}</option>`).join('')}</select>`;
+    return `<select class="status-select" data-status data-endpoint="${esc(endpoint)}" data-id="${id}">${options.map(o=>`<option value="${o}" ${o===current?'selected':''}>${o}</option>`).join('')}</select>`;
   }
   function bindStatusSelects(reload){
     $$('[data-status]').forEach(sel => sel.addEventListener('change', async ()=>{
@@ -151,7 +161,8 @@
     }));
   }
   function actionsHtml(id, editFn, delEndpoint, reload, extra=''){
-    return `<div class="inline-actions">${extra}<button class="btn-xs" data-edit="${id}">Edit</button><button class="btn-xs danger" data-del="${id}" data-endpoint="${esc(delEndpoint)}">Delete</button></div>`;
+    const primaryExtra = extra.replace(/class="btn-xs"/g, 'class="btn-xs primary"');
+    return `<div class="inline-actions">${primaryExtra}<button class="btn-xs" data-edit="${id}">Edit</button><button class="btn-xs danger" data-del="${id}" data-endpoint="${esc(delEndpoint)}">Delete</button></div>`;
   }
   function bindActions(reload, onEdit){
     $$('[data-del]').forEach(btn => btn.addEventListener('click', async ()=>{
@@ -254,35 +265,35 @@
 
   // DONATIONS
   async function loadDonations(){ const r=await api('/api/admin/donations'); const items=r.data||[];
-    $('#donationsTable').innerHTML = items.map(d=>`<tr><td>${esc(d.reference)}</td><td><strong>${esc(d.donor_name)}</strong><div style="color:#777;font-size:.75rem">${esc(d.donor_email||d.donor_phone)}</div></td><td>${d.amount?esc(money(d.amount,d.currency||'TZS')):'-'}</td><td>${esc(d.kind)}</td><td>${statusSel(d.id,d.status,['submitted','reviewed','verified','approved','rejected'],'/api/admin/donations/{id}/status',loadDonations)}</td><td>${esc(fmtDate(d.created_at))}</td><td><button class="btn-xs" data-view-don="${d.id}">View</button></td></tr>`).join('') || '<tr><td colspan="7">No donations yet.</td></tr>';
+    $('#donationsTable').innerHTML = items.map(d=>`<tr><td>${esc(d.reference)}</td><td><strong>${esc(d.donor_name)}</strong><span class="cell-sub">${esc(d.donor_email||d.donor_phone)}</span></td><td>${d.amount?esc(money(d.amount,d.currency||'TZS')):'-'}</td><td>${esc(d.kind)}</td><td>${statusSel(d.id,d.status,['submitted','reviewed','verified','approved','rejected'],'/api/admin/donations/{id}/status',loadDonations)}</td><td>${esc(fmtDate(d.created_at))}</td><td><button class="btn-xs primary" data-view-don="${d.id}">View</button></td></tr>`).join('') || '<tr><td colspan="7">No donations yet.</td></tr>';
     bindStatusSelects(loadDonations);
     $$('[data-view-don]').forEach(b=>b.addEventListener('click',()=>{ const d=items.find(x=>x.id==b.dataset.viewDon); alert(d?`Ref: ${d.reference}\nName: ${d.donor_name}\nEmail: ${d.donor_email}\nPhone: ${d.donor_phone}\nAmount: ${d.amount||'-'} ${d.currency}\nMethod: ${d.method}\nKind: ${d.kind}\nStatus: ${d.status}\nMessage: ${d.message}\nEvidence: ${d.evidence_note}`:''); }));
   }
 
   // VOLUNTEERS
   async function loadVolunteers(){ const r=await api('/api/admin/volunteers'); const items=r.data||[];
-    $('#volunteersTable').innerHTML = items.map(v=>`<tr><td><strong>${esc(v.full_name)}</strong><div style="color:#777;font-size:.75rem">${esc(v.location)}</div></td><td>${esc(v.email||v.phone)}</td><td>${esc((v.interests||'').slice(0,60))}</td><td>${statusSel(v.id,v.status,['pending','reviewed','approved','declined'],'/api/admin/volunteers/{id}/status',loadVolunteers)}</td><td>${esc(fmtDate(v.created_at))}</td><td><button class="btn-xs" data-view-vol="${v.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No volunteer applications.</td></tr>';
+    $('#volunteersTable').innerHTML = items.map(v=>`<tr><td><strong>${esc(v.full_name)}</strong><span class="cell-sub">${esc(v.location)}</span></td><td>${esc(v.email||v.phone)}</td><td>${esc((v.interests||'').slice(0,60))}</td><td>${statusSel(v.id,v.status,['pending','reviewed','approved','declined'],'/api/admin/volunteers/{id}/status',loadVolunteers)}</td><td>${esc(fmtDate(v.created_at))}</td><td><button class="btn-xs primary" data-view-vol="${v.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No volunteer applications.</td></tr>';
     bindStatusSelects(loadVolunteers);
     $$('[data-view-vol]').forEach(b=>b.addEventListener('click',()=>{ const v=items.find(x=>x.id==b.dataset.viewVol); alert(v?`Name: ${v.full_name}\nEmail: ${v.email}\nPhone: ${v.phone}\nLocation: ${v.location}\nInterests: ${v.interests}\nSkills: ${v.skills}\nAvailability: ${v.availability}\nMotivation: ${v.motivation}\nConsent: ${v.consent?'Yes':'No'}`:''); }));
   }
 
   // PARTNERSHIPS
   async function loadPartnerships(){ const r=await api('/api/admin/partnerships'); const items=r.data||[];
-    $('#partnershipsTable').innerHTML = items.map(p=>`<tr><td><strong>${esc(p.organization_name)}</strong><div style="color:#777;font-size:.75rem">${esc(p.contact_person)}</div></td><td>${esc(p.email||p.phone)}</td><td>${esc(p.partnership_type)}</td><td>${statusSel(p.id,p.status,['pending','reviewed','approved','declined'],'/api/admin/partnerships/{id}/status',loadPartnerships)}</td><td>${esc(fmtDate(p.created_at))}</td><td><button class="btn-xs" data-view-par="${p.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No partnership inquiries.</td></tr>';
+    $('#partnershipsTable').innerHTML = items.map(p=>`<tr><td><strong>${esc(p.organization_name)}</strong><span class="cell-sub">${esc(p.contact_person)}</span></td><td>${esc(p.email||p.phone)}</td><td>${esc(p.partnership_type)}</td><td>${statusSel(p.id,p.status,['pending','reviewed','approved','declined'],'/api/admin/partnerships/{id}/status',loadPartnerships)}</td><td>${esc(fmtDate(p.created_at))}</td><td><button class="btn-xs primary" data-view-par="${p.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No partnership inquiries.</td></tr>';
     bindStatusSelects(loadPartnerships);
     $$('[data-view-par]').forEach(b=>b.addEventListener('click',()=>{ const p=items.find(x=>x.id==b.dataset.viewPar); alert(p?`Org: ${p.organization_name}\nContact: ${p.contact_person}\nEmail: ${p.email}\nPhone: ${p.phone}\nType: ${p.partnership_type}\nMessage: ${p.message}`:''); }));
   }
 
   // ORDERS
   async function loadOrders(){ const r=await api('/api/admin/orders'); const items=r.data||[];
-    $('#ordersTable').innerHTML = items.map(o=>`<tr><td>${esc(o.reference)}</td><td><strong>${esc(o.customer_name)}</strong><div style="color:#777;font-size:.75rem">${esc(o.customer_phone||o.customer_email)}</div></td><td>${esc(money(o.total_amount,o.currency||'TZS'))}</td><td>${statusSel(o.id,o.status,['pending','confirmed','fulfilled','cancelled'],'/api/admin/orders/{id}/status',loadOrders)}</td><td>${esc(fmtDate(o.created_at))}</td><td><button class="btn-xs" data-view-ord="${o.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No orders.</td></tr>';
+    $('#ordersTable').innerHTML = items.map(o=>`<tr><td>${esc(o.reference)}</td><td><strong>${esc(o.customer_name)}</strong><span class="cell-sub">${esc(o.customer_phone||o.customer_email)}</span></td><td>${esc(money(o.total_amount,o.currency||'TZS'))}</td><td>${statusSel(o.id,o.status,['pending','confirmed','fulfilled','cancelled'],'/api/admin/orders/{id}/status',loadOrders)}</td><td>${esc(fmtDate(o.created_at))}</td><td><button class="btn-xs primary" data-view-ord="${o.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No orders.</td></tr>';
     bindStatusSelects(loadOrders);
     $$('[data-view-ord]').forEach(b=>b.addEventListener('click',()=>{ const o=items.find(x=>x.id==b.dataset.viewOrd); if(!o) return; const itemsList=(o.items||[]).map(i=>`${i.product_name} x${i.quantity} = ${money(i.line_total)}`).join('\n'); alert(`Ref: ${o.reference}\nCustomer: ${o.customer_name}\nPhone: ${o.customer_phone}\nEmail: ${o.customer_email}\nLocation: ${o.customer_location}\nTotal: ${money(o.total_amount,o.currency)}\nStatus: ${o.status}\n\nItems:\n${itemsList}\n\nNote: ${o.note||''}`); }));
   }
 
   // CONTACTS
   async function loadContacts(){ const r=await api('/api/admin/contacts'); const items=r.data||[];
-    $('#contactsTable').innerHTML = items.map(c=>`<tr><td>${esc(c.full_name)}</td><td>${esc(c.email||c.phone)}</td><td>${esc(c.subject)}</td><td>${statusSel(c.id,c.status,['new','read','replied','archived'],'/api/admin/contacts/{id}/status',loadContacts)}</td><td>${esc(fmtDate(c.created_at))}</td><td><button class="btn-xs" data-view-msg="${c.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No messages.</td></tr>';
+    $('#contactsTable').innerHTML = items.map(c=>`<tr><td>${esc(c.full_name)}</td><td>${esc(c.email||c.phone)}</td><td>${esc(c.subject)}</td><td>${statusSel(c.id,c.status,['new','read','replied','archived'],'/api/admin/contacts/{id}/status',loadContacts)}</td><td>${esc(fmtDate(c.created_at))}</td><td><button class="btn-xs primary" data-view-msg="${c.id}">View</button></td></tr>`).join('') || '<tr><td colspan="6">No messages.</td></tr>';
     bindStatusSelects(loadContacts);
     $$('[data-view-msg]').forEach(b=>b.addEventListener('click',()=>{ const c=items.find(x=>x.id==b.dataset.viewMsg); alert(c?`From: ${c.full_name}\nEmail: ${c.email}\nPhone: ${c.phone}\nSubject: ${c.subject}\n\n${c.message}`:''); }));
   }
@@ -372,8 +383,8 @@
     const form = $('#settingsForm'); form.querySelectorAll('[name]').forEach(inp=>{ if(map[inp.name] !== undefined) inp.value = map[inp.name]; });
   }
   $('#settingsForm').addEventListener('submit', async (e)=>{ e.preventDefault(); const fd=new FormData(e.target); const obj={}; fd.forEach((v,k)=>obj[k]=v);
-    try{ await api('/api/admin/settings',{method:'POST',body:JSON.stringify(obj)}); $('#settingsMsg').textContent='Saved.'; $('#settingsMsg').style.color='#1f6a3a'; }
-    catch(err){ $('#settingsMsg').textContent=err.message; $('#settingsMsg').style.color='#a12a2a'; }
+    try{ await api('/api/admin/settings',{method:'POST',body:JSON.stringify(obj)}); showNote($('#settingsMsg'), 'Saved.', true); }
+    catch(err){ showNote($('#settingsMsg'), err.message, false); }
   });
 
   // USERS
@@ -382,8 +393,8 @@
     $$('[data-toggle-user]').forEach(b=>b.addEventListener('click', async ()=>{ try{ await api('/api/admin/users/'+b.dataset.toggleUser+'/toggle',{method:'POST',body:'{}'}); loadUsers(); }catch(e){ toast(e.message); } }));
   }
   $('#userForm').addEventListener('submit', async (e)=>{ e.preventDefault(); const fd=new FormData(e.target); const obj={}; fd.forEach((v,k)=>obj[k]=v);
-    try{ await api('/api/admin/users',{method:'POST',body:JSON.stringify(obj)}); $('#userMsg').textContent='User created.'; $('#userMsg').style.color='#1f6a3a'; e.target.reset(); loadUsers(); }
-    catch(err){ $('#userMsg').textContent=err.message; $('#userMsg').style.color='#a12a2a'; }
+    try{ await api('/api/admin/users',{method:'POST',body:JSON.stringify(obj)}); showNote($('#userMsg'), 'User created.', true); e.target.reset(); loadUsers(); }
+    catch(err){ showNote($('#userMsg'), err.message, false); }
   });
 
   // AUDIT

@@ -21,14 +21,15 @@
         <a href="#store" data-route="store" data-i18n="nav.store">Store</a>
         <a href="#get-involved" data-route="get-involved" data-i18n="nav.getInvolved">Get Involved</a>
         <a href="#contact" data-route="contact" data-i18n="nav.contact">Contact</a>
-        <div class="nav-actions">
-          <div class="lang-toggle" aria-label="Language selector">
-            <button type="button" class="lang-btn active" data-lang="en">EN</button>
-            <button type="button" class="lang-btn" data-lang="sw">SW</button>
-          </div>
-          <a class="btn btn-primary btn-sm" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
-        </div>
+        <a class="btn btn-primary btn-sm mobile-donate" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
       </nav>
+      <div class="nav-actions">
+        <div class="lang-toggle" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="sw">SW</button>
+        </div>
+        <a class="btn btn-primary btn-sm desktop-donate" href="#donate" data-route="donate" data-i18n="nav.donate">Donate</a>
+      </div>
     </div>
   </header>
 
@@ -106,10 +107,10 @@
 
       <section class="stats-band" aria-label="Impact statistics">
         <div class="container">
-          <div style="text-align:center;margin-bottom:36px">
-            <p class="eyebrow" style="color:#f7caca;justify-content:center" data-i18n="impact.eyebrow">Our Impact</p>
-            <h2 style="color:#fff" data-i18n="impact.title">Making a difference, together</h2>
-            <p style="color:#f0dede;max-width:640px;margin:10px auto 0;font-family:system-ui,sans-serif" data-i18n="impact.note">Figures shown are verified by the foundation and updated as our work grows.</p>
+          <div class="stats-head">
+            <p class="eyebrow" data-i18n="impact.eyebrow">Our Impact</p>
+            <h2 data-i18n="impact.title">Making a difference, together</h2>
+            <p class="stats-note" data-i18n="impact.note">Figures shown are verified by the foundation and updated as our work grows.</p>
           </div>
           <div class="stats-grid" id="homeStats"></div>
         </div>
@@ -132,7 +133,7 @@
       <section class="cta-band">
         <div class="container cta-inner">
           <div>
-            <p class="eyebrow" style="color:#ffd6d6" data-i18n="donate.eyebrow">Give With Love</p>
+            <p class="eyebrow cta-eyebrow" data-i18n="donate.eyebrow">Give With Love</p>
             <h2 data-i18n="donate.ctaTitle">Your kindness can change someone's story today.</h2>
             <p data-i18n="donate.ctaLead">Every contribution — big or small — helps us reach vulnerable children, families, and communities with the support they deserve.</p>
           </div>
@@ -171,15 +172,15 @@
         </div>
       </section>
 
-      <section class="section-red" style="padding:72px 0;">
-        <div class="container split" style="align-items:center;gap:48px;">
+      <section class="section-red newsletter-band">
+        <div class="container split newsletter-split">
           <div>
             <p class="eyebrow" data-i18n="newsletter.eyebrow">Stay Connected</p>
             <h2 data-i18n="newsletter.title">Walk this journey with us.</h2>
             <p class="lead" data-i18n="newsletter.lead">Subscribe to receive updates about our programs, events, and the lives being touched through your support.</p>
           </div>
           <div>
-            <form id="newsletterForm" class="form-wrap" style="background:#fff;color:var(--ink);">
+            <form id="newsletterForm" class="form-wrap newsletter-card">
               <div class="field">
                 <label for="nlName" data-i18n="form.name">Your name (optional)</label>
                 <input id="nlName" name="name" type="text" autocomplete="name" placeholder="Your name">
@@ -259,7 +260,7 @@
           <div>
             <p class="eyebrow" data-i18n="about.objEyebrow">Our Objectives</p>
             <h2 data-i18n="about.objTitle">What we are working toward</h2>
-            <div class="values-list" style="grid-template-columns:1fr;">
+            <div class="values-list values-list-one">
               <div class="value-item"><span class="dot"></span><span data-i18n="about.obj1">Support orphaned and vulnerable children with care, protection, and access to education.</span></div>
               <div class="value-item"><span class="dot"></span><span data-i18n="about.obj2">Promote inclusion and practical support for people living with disabilities.</span></div>
               <div class="value-item"><span class="dot"></span><span data-i18n="about.obj3">Provide humanitarian assistance to families and communities facing hardship.</span></div>
@@ -270,7 +271,7 @@
           </div>
           <div class="donate-box">
             <h3 data-i18n="about.areasTitle">Areas of Intervention</h3>
-            <p class="text-muted" style="margin-bottom:18px;font-family:system-ui,sans-serif;font-size:.92rem" data-i18n="about.areasLead">Our work focuses on the most pressing needs in our community.</p>
+            <p class="text-muted mb-18" data-i18n="about.areasLead">Our work focuses on the most pressing needs in our community.</p>
             <div class="donate-detail"><span class="k" data-i18n="area.children">Children & Youth</span><span class="v" data-i18n="area.childrenv">Care & Education</span></div>
             <div class="donate-detail"><span class="k" data-i18n="area.disability">Disability Inclusion</span><span class="v" data-i18n="area.disabilityv">Support & Dignity</span></div>
             <div class="donate-detail"><span class="k" data-i18n="area.prison">Prison Outreach</span><span class="v" data-i18n="area.prisonv">Hope & Humanity</span></div>
@@ -310,24 +311,24 @@
       <section class="section">
         <div class="container split">
           <div>
-            <img id="programDetailImage" src="" alt="" style="width:100%;border-radius:16px;height:420px;object-fit:cover;background:#eee">
+            <img id="programDetailImage" class="detail-img" src="" alt="">
             <div class="mt-24">
               <h2 data-i18n="programs.aboutProgram">About this program</h2>
-              <p id="programDetailDesc" style="color:#4a4444;line-height:1.9"></p>
+              <p id="programDetailDesc" class="preline"></p>
             </div>
           </div>
           <div>
-            <div class="donate-box" style="margin-bottom:24px">
+            <div class="donate-box mb-24">
               <h3 data-i18n="programs.objectives">Objectives</h3>
-              <p id="programDetailObjectives" style="color:#4a4444;white-space:pre-line"></p>
+              <p id="programDetailObjectives" class="preline"></p>
             </div>
-            <div class="donate-box" style="margin-bottom:24px">
+            <div class="donate-box mb-24">
               <h3 data-i18n="programs.target">Target Beneficiaries</h3>
-              <p id="programDetailTarget" style="color:#4a4444;white-space:pre-line"></p>
+              <p id="programDetailTarget" class="preline"></p>
             </div>
             <div class="donate-box">
               <h3 data-i18n="programs.activities">Key Activities</h3>
-              <p id="programDetailActivities" style="color:#4a4444;white-space:pre-line"></p>
+              <p id="programDetailActivities" class="preline"></p>
             </div>
             <div class="mt-24">
               <a class="btn btn-primary" href="#donate" data-route="donate" data-i18n="programs.support">Support This Program</a>
@@ -386,7 +387,7 @@
           <div>
             <div class="donate-box">
               <p class="eyebrow" data-i18n="donate.detailsEyebrow">Donation Details</p>
-              <h2 style="margin-bottom:18px" data-i18n="donate.howTo">How to give</h2>
+              <h2 class="mb-18" data-i18n="donate.howTo">How to give</h2>
               <div class="donate-detail"><span class="k" data-i18n="donate.method">Mobile Money (M-Pesa / etc.)</span><span class="v" id="donationNumberDisplay">351954500</span></div>
               <div class="donate-detail"><span class="k" data-i18n="donate.nameLabel">Payment Name</span><span class="v" id="donationNameDisplay">Caring Heart Vision</span></div>
               <div class="donate-detail"><span class="k" data-i18n="donate.locationLabel">Location</span><span class="v">Mbeya, Tanzania</span></div>
@@ -406,7 +407,7 @@
           <div>
             <div class="form-wrap">
               <p class="eyebrow" data-i18n="donate.formEyebrow">Donation / Pledge Form</p>
-              <h3 style="margin-bottom:18px" data-i18n="donate.formTitle">Submit a donation pledge or confirmation</h3>
+              <h3 class="mb-18" data-i18n="donate.formTitle">Submit a donation pledge or confirmation</h3>
               <form id="donationForm">
                 <div class="form-grid">
                   <div class="field"><label for="donName" data-i18n="form.fullName">Full name *</label><input id="donName" required></div>
@@ -444,7 +445,7 @@
         <div class="container grid-2">
           <div class="form-wrap">
             <p class="eyebrow" data-i18n="involved.volEyebrow">Volunteer</p>
-            <h3 style="margin-bottom:18px" data-i18n="involved.volTitle">Volunteer registration</h3>
+            <h3 class="mb-18" data-i18n="involved.volTitle">Volunteer registration</h3>
             <form id="volunteerForm">
               <div class="form-grid">
                 <div class="field"><label for="volName" data-i18n="form.fullName">Full name *</label><input id="volName" required></div>
@@ -463,7 +464,7 @@
           </div>
           <div class="form-wrap">
             <p class="eyebrow" data-i18n="involved.partnerEyebrow">Partnership</p>
-            <h3 style="margin-bottom:18px" data-i18n="involved.partnerTitle">Partnership / sponsorship inquiry</h3>
+            <h3 class="mb-18" data-i18n="involved.partnerTitle">Partnership / sponsorship inquiry</h3>
             <form id="partnerForm">
               <div class="form-grid">
                 <div class="field full"><label for="parOrg" data-i18n="involved.orgName">Organization / individual name *</label><input id="parOrg" required></div>
@@ -496,10 +497,10 @@
       </section>
       <section class="section">
         <div class="container">
-          <div class="grid-4" id="impactStats" style="margin-bottom:32px"></div>
+          <div class="grid-4 mb-32" id="impactStats"></div>
           <div class="donate-box">
             <h3 data-i18n="impact.reportingTitle">Reporting & accountability</h3>
-            <p style="color:#5a5252;font-family:system-ui,sans-serif" data-i18n="impact.reportingText">Impact figures are published only after internal review. Each statistic includes a source and reporting period. Financial and activity reports will be published here as they become available.</p>
+            <p class="text-muted" data-i18n="impact.reportingText">Impact figures are published only after internal review. Each statistic includes a source and reporting period. Financial and activity reports will be published here as they become available.</p>
             <div id="reportsList" class="mt-24"></div>
           </div>
         </div>
@@ -519,7 +520,7 @@
       <section class="section">
         <div class="container">
           <div class="grid-3" id="leadershipList"></div>
-          <div class="donate-note mt-32" style="max-width:900px">
+          <div class="donate-note mt-32 note-wide">
             <strong data-i18n="leadership.noteTitle">Note:</strong>
             <span data-i18n="leadership.noteText"> Leadership profiles shown here are published by the foundation. For official inquiries, please contact us directly.</span>
           </div>
@@ -564,9 +565,9 @@
       </section>
       <section class="section">
         <div class="container">
-          <h2 style="margin-bottom:24px" data-i18n="news.latest">Latest News</h2>
+          <h2 class="mb-24" data-i18n="news.latest">Latest News</h2>
           <div class="grid-3" id="newsList"></div>
-          <h2 style="margin:56px 0 24px" data-i18n="news.storiesTitle">Stories of Hope</h2>
+          <h2 class="news-stories-title" data-i18n="news.storiesTitle">Stories of Hope</h2>
           <div class="grid-3" id="storiesList"></div>
         </div>
       </section>
@@ -583,21 +584,21 @@
         </div>
       </section>
       <section class="section">
-        <div class="container grid-2" style="align-items:start">
+        <div class="container grid-2 store-grid">
           <div>
-            <div class="grid-2" id="productsList" style="grid-template-columns:repeat(2,1fr)"></div>
+            <div class="grid-2 products-grid" id="productsList"></div>
           </div>
           <div class="form-wrap">
             <p class="eyebrow" data-i18n="store.orderEyebrow">Place an Order</p>
-            <h3 style="margin-bottom:18px" data-i18n="store.orderTitle">Your order details</h3>
-            <div id="cartSummary" style="margin-bottom:18px;font-family:system-ui,sans-serif;font-size:.9rem;color:#555">No items selected yet.</div>
+            <h3 class="mb-18" data-i18n="store.orderTitle">Your order details</h3>
+            <div id="cartSummary" class="cart-summary">No items selected yet.</div>
             <form id="orderForm">
               <div class="form-grid">
                 <div class="field full"><label for="ordName" data-i18n="form.fullName">Full name *</label><input id="ordName" required></div>
                 <div class="field"><label for="ordPhone" data-i18n="form.phone">Phone number</label><input id="ordPhone"></div>
                 <div class="field"><label for="ordEmail" data-i18n="form.email">Email address</label><input id="ordEmail" type="email"></div>
                 <div class="field full"><label for="ordLocation" data-i18n="form.location">Delivery location</label><input id="ordLocation" placeholder="e.g. Mbeya"></div>
-                <div class="field full"><label for="ordNote" data-i18n="form.note">Note (optional)</label><textarea id="ordNote" style="min-height:90px"></textarea></div>
+                <div class="field full"><label for="ordNote" data-i18n="form.note">Note (optional)</label><textarea id="ordNote" class="textarea-short"></textarea></div>
               </div>
               <p class="field-hint mt-16" data-i18n="store.paymentNote">Payment is confirmed manually by our team after you place the order. We will contact you with payment instructions.</p>
               <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="store.placeOrder">Place Order</button></div>
@@ -629,8 +630,8 @@
         <div class="container grid-2 contact-main-grid">
           <div class="form-wrap contact-form-card">
             <p class="eyebrow" data-i18n="contact.formEyebrow">Send Us a Message</p>
-            <h3 style="margin-bottom:8px" data-i18n="contact.sendMessage">Send us a message</h3>
-            <p class="field-hint" style="margin-bottom:18px" data-i18n="contact.formLead">Fill in the form and our team will get back to you shortly.</p>
+            <h3 class="mb-8" data-i18n="contact.sendMessage">Send us a message</h3>
+            <p class="field-hint mb-18" data-i18n="contact.formLead">Fill in the form and our team will get back to you shortly.</p>
             <form id="contactForm">
               <div class="form-grid">
                 <div class="field"><label for="cName" data-i18n="form.fullName">Full name *</label><input id="cName" required placeholder="Your full name"></div>
@@ -647,9 +648,9 @@
                     <option value="Other" data-i18n="contact.subjectOther">Other</option>
                   </select>
                 </div>
-                <div class="field full"><label for="cMessage" data-i18n="form.message">Message *</label><textarea id="cMessage" required style="min-height:170px" placeholder="How can we help?"></textarea></div>
+                <div class="field full"><label for="cMessage" data-i18n="form.message">Message *</label><textarea id="cMessage" class="textarea-tall" required placeholder="How can we help?"></textarea></div>
               </div>
-              <p class="field-hint" style="margin-top:14px" data-i18n="contact.privacyNote">We handle your information with care and only use it to respond to your inquiry.</p>
+              <p class="field-hint mt-16" data-i18n="contact.privacyNote">We handle your information with care and only use it to respond to your inquiry.</p>
               <div class="form-actions"><button class="btn btn-primary" type="submit" data-i18n="contact.send">Send Message</button></div>
               <div class="form-msg" id="contactMsg"></div>
             </form>
@@ -690,7 +691,7 @@
               </div>
             </div>
             <div class="mt-24 contact-map-wrap">
-              <iframe id="mapFrame" title="Caring Heart Vision Foundation location" src="https://www.google.com/maps?q=Mbeya,Tanzania&output=embed" width="100%" height="340" style="border:0;display:block" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <iframe id="mapFrame" class="map-frame" title="Caring Heart Vision Foundation location" src="https://www.google.com/maps?q=Mbeya,Tanzania&output=embed" width="100%" height="340" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
           </div>
         </div>
@@ -721,14 +722,14 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <div class="brand" style="margin-bottom:6px">
+          <div class="brand footer-brand-logo">
             <div class="brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.35-9.5-9C1.1 9 2 5.9 4.6 4.2c2.1-1.4 5-.9 6.8 1l.6.6.6-.6c1.8-1.9 4.7-2.4 6.8-1C22 5.9 22.9 9 21.5 12c-2 4.65-9.5 9-9.5 9z" fill="currentColor" stroke="none"/></svg>
             </div>
             <div class="brand-name">Caring Heart Vision<span>Foundation</span></div>
           </div>
           <p data-i18n="footer.tagline">A humanitarian foundation in Mbeya, Tanzania, serving vulnerable communities with love, dignity, and accountability.</p>
-          <p style="margin-top:14px;color:#f0b0b0;font-style:italic;font-family:Georgia,serif;">"From Our Heart to Their Hands."</p>
+          <p class="footer-motto">"From Our Heart to Their Hands."</p>
           <div class="socials">
             <a id="fFacebook" href="#" target="_blank" rel="noopener" aria-label="Facebook">Fb</a>
             <a id="fInstagram" href="#" target="_blank" rel="noopener" aria-label="Instagram">Ig</a>
@@ -758,7 +759,7 @@
           <p id="footerLocation">Mbeya, Tanzania</p>
           <p id="footerPhone">+255 000 000 000</p>
           <p id="footerEmail">info@caringheartvision.org</p>
-          <p style="margin-top:14px"><a href="/admin.html" style="color:#f0b0b0;font-size:.8rem">Admin Portal</a></p>
+          <p class="footer-admin"><a href="/admin">Admin Portal</a></p>
         </div>
       </div>
       <div class="footer-bottom">
@@ -776,9 +777,9 @@
   <div class="modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
     <div class="modal-panel">
       <div class="modal-head">
-        <h2 id="policyTitle" style="font-size:1.6rem">Policy</h2>
+        <h2 id="policyTitle" class="policy-title">Policy</h2>
         <button class="modal-close" id="policyClose" aria-label="Close">&times;</button>
       </div>
-      <div id="policyBody" style="font-family:system-ui,sans-serif;color:#444;line-height:1.8;font-size:.94rem"></div>
+      <div id="policyBody" class="policy-body"></div>
     </div>
   </div>

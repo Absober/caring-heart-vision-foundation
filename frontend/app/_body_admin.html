@@ -1,112 +1,130 @@
 <div class="login-shell" id="loginShell">
     <div class="login-card">
-      <div class="brand" style="margin-bottom:18px">
+      <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.35-9.5-9C1.1 9 2 5.9 4.6 4.2c2.1-1.4 5-.9 6.8 1l.6.6.6-.6c1.8-1.9 4.7-2.4 6.8-1C22 5.9 22.9 9 21.5 12c-2 4.65-9.5 9-9.5 9z" fill="currentColor" stroke="none"/></svg></div>
         <div class="brand-name">Caring Heart Vision<span>Admin Portal</span></div>
       </div>
+
       <div id="setupBlock" class="hidden">
         <h1>Initial Setup</h1>
         <p>Create the first administrator account. This is only available before any admin exists.</p>
         <form id="setupForm">
-          <div class="field"><label>Full name</label><input id="suName" required></div>
-          <div class="field mt-16"><label>Email</label><input id="suEmail" type="email" required></div>
-          <div class="field mt-16"><label>Password (min 10 chars)</label><input id="suPass" type="password" minlength="10" required></div>
-          <div class="field mt-16"><label>Role</label><select id="suRole"><option value="founder">Founder / Administrator</option><option value="chairperson">Chairperson / Administrator</option></select></div>
+          <div class="field"><label for="suName">Full name</label><input id="suName" required></div>
+          <div class="field"><label for="suEmail">Email</label><input id="suEmail" type="email" required></div>
+          <div class="field"><label for="suPass">Password (min 10 chars)</label><input id="suPass" type="password" minlength="10" required></div>
+          <div class="field"><label for="suRole">Role</label><select id="suRole"><option value="founder">Founder / Administrator</option><option value="chairperson">Chairperson / Administrator</option></select></div>
           <div class="form-actions"><button class="btn btn-primary" type="submit">Create Admin Account</button></div>
           <div class="form-msg" id="setupMsg"></div>
         </form>
       </div>
+
       <div id="loginBlock">
         <h1>Sign in</h1>
         <p>Secure access for authorized foundation administrators.</p>
         <form id="loginForm">
-          <div class="field"><label>Email</label><input id="liEmail" type="email" required autocomplete="username"></div>
-          <div class="field mt-16"><label>Password</label><input id="liPass" type="password" required autocomplete="current-password"></div>
+          <div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" required autocomplete="username"></div>
+          <div class="field"><label for="liPass">Password</label><input id="liPass" type="password" required autocomplete="current-password"></div>
           <div class="login-links"><a href="#" id="forgotLink">Forgot password?</a></div>
           <div class="form-actions"><button class="btn btn-primary" type="submit">Sign In</button></div>
           <div class="form-msg" id="loginMsg"></div>
         </form>
       </div>
+
       <div id="forgotBlock" class="hidden">
         <h1>Reset admin password</h1>
         <p>Enter your administrator email to receive a one-time reset code. The code expires in 30 minutes.</p>
         <form id="forgotRequestForm">
-          <div class="field"><label>Admin email</label><input id="fpEmail" type="email" required autocomplete="email"></div>
+          <div class="field"><label for="fpEmail">Admin email</label><input id="fpEmail" type="email" required autocomplete="email"></div>
           <div class="form-actions">
             <button class="btn btn-primary" type="submit">Send Reset Code</button>
             <button class="btn btn-outline" type="button" id="fpBackBtn">Back to Sign In</button>
           </div>
           <div class="form-msg" id="fpRequestMsg"></div>
         </form>
-        <div id="forgotConfirmWrap" class="hidden" style="margin-top:22px;border-top:1px dashed var(--line);padding-top:20px">
+        <div id="forgotConfirmWrap" class="forgot-confirm-wrap hidden">
           <form id="forgotConfirmForm">
-            <div class="field"><label>One-time reset code</label><input id="fpToken" required autocomplete="one-time-code" placeholder="Paste your code here"></div>
-            <div class="field mt-16"><label>New password (min 10 characters)</label><input id="fpNewPass" type="password" minlength="10" required autocomplete="new-password"></div>
-            <div class="field mt-16"><label>Confirm new password</label><input id="fpConfirmPass" type="password" minlength="10" required autocomplete="new-password"></div>
+            <div class="field"><label for="fpToken">One-time reset code</label><input id="fpToken" required autocomplete="one-time-code" placeholder="Paste your code here"></div>
+            <div class="field"><label for="fpNewPass">New password (min 10 characters)</label><input id="fpNewPass" type="password" minlength="10" required autocomplete="new-password"></div>
+            <div class="field"><label for="fpConfirmPass">Confirm new password</label><input id="fpConfirmPass" type="password" minlength="10" required autocomplete="new-password"></div>
             <div class="form-actions"><button class="btn btn-primary" type="submit">Set New Password</button></div>
             <div class="form-msg" id="fpConfirmMsg"></div>
           </form>
         </div>
       </div>
-      <p style="margin-top:18px;font-size:.82rem"><a href="/">← Back to website</a></p>
+      <p class="login-back"><a href="/">&larr; Back to website</a></p>
     </div>
   </div>
 
+  <div class="admin-backdrop" id="adminBackdrop"></div>
+
   <div class="admin-shell" id="adminShell">
-    <aside class="admin-side">
+    <aside class="admin-side" id="adminSide">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.35-9.5-9C1.1 9 2 5.9 4.6 4.2c2.1-1.4 5-.9 6.8 1l.6.6.6-.6c1.8-1.9 4.7-2.4 6.8-1C22 5.9 22.9 9 21.5 12c-2 4.65-9.5 9-9.5 9z" fill="currentColor" stroke="none"/></svg></div>
         <div class="brand-name">Caring Heart Vision<span>Admin Portal</span></div>
       </div>
-      <nav class="admin-nav" id="adminNav">
-        <button data-panel="dashboard" class="active">Overview</button>
-        <button data-panel="programs">Programs</button>
-        <button data-panel="projects">Projects</button>
-        <button data-panel="donations">Donations</button>
-        <button data-panel="volunteers">Volunteers</button>
-        <button data-panel="partnerships">Partnerships</button>
-        <button data-panel="events">Events</button>
-        <button data-panel="news">News</button>
-        <button data-panel="stories">Stories</button>
-        <button data-panel="media">Media</button>
-        <button data-panel="impact">Impact Stats</button>
-        <button data-panel="leadership">Leadership</button>
-        <button data-panel="products">Store / Products</button>
-        <button data-panel="orders">Orders</button>
-        <button data-panel="reports">Reports</button>
-        <button data-panel="contacts">Contact Messages</button>
-        <button data-panel="newsletter">Newsletter</button>
-        <button data-panel="settings">Settings</button>
-        <button data-panel="users">Users</button>
-        <button data-panel="audit">Audit Logs</button>
+      <nav class="admin-nav" id="adminNav" aria-label="Admin sections">
+        <div class="admin-nav-group">
+          <span class="admin-nav-label">Overview</span>
+          <button data-panel="dashboard" class="active" type="button">Overview</button>
+        </div>
+        <div class="admin-nav-group">
+          <span class="admin-nav-label">Content</span>
+          <button data-panel="programs" type="button">Programs</button>
+          <button data-panel="projects" type="button">Projects</button>
+          <button data-panel="events" type="button">Events</button>
+          <button data-panel="news" type="button">News</button>
+          <button data-panel="stories" type="button">Stories</button>
+          <button data-panel="media" type="button">Media</button>
+          <button data-panel="impact" type="button">Impact Stats</button>
+          <button data-panel="leadership" type="button">Leadership</button>
+          <button data-panel="reports" type="button">Reports</button>
+        </div>
+        <div class="admin-nav-group">
+          <span class="admin-nav-label">Submissions</span>
+          <button data-panel="donations" type="button">Donations</button>
+          <button data-panel="volunteers" type="button">Volunteers</button>
+          <button data-panel="partnerships" type="button">Partnerships</button>
+          <button data-panel="orders" type="button">Orders</button>
+          <button data-panel="contacts" type="button">Contact Messages</button>
+          <button data-panel="newsletter" type="button">Newsletter</button>
+        </div>
+        <div class="admin-nav-group">
+          <span class="admin-nav-label">Administration</span>
+          <button data-panel="settings" type="button">Settings</button>
+          <button data-panel="users" type="button">Users</button>
+          <button data-panel="audit" type="button">Audit Logs</button>
+        </div>
       </nav>
-      <div style="margin-top:24px">
-        <a href="/" style="color:#f0b0b0;font-size:.84rem;font-family:system-ui,sans-serif">View website</a>
+      <div class="admin-side-footer">
+        <a class="admin-site-link" href="/">&larr; View website</a>
       </div>
     </aside>
+
     <main class="admin-main">
       <div class="admin-top">
-        <div>
+        <div class="admin-top-left">
           <h1 id="panelTitle">Overview</h1>
           <div class="admin-user" id="adminUserLabel"></div>
         </div>
-        <div style="display:flex;gap:10px;align-items:center">
-          <button class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
-          <button class="btn btn-primary btn-sm" id="logoutBtn">Sign out</button>
+        <div class="admin-top-actions">
+          <button class="admin-nav-toggle" id="adminNavToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="adminSide"><span><i></i><i></i><i></i></span> Menu</button>
+          <button class="btn btn-outline btn-sm" id="refreshBtn" type="button">Refresh</button>
+          <button class="btn btn-primary btn-sm" id="logoutBtn" type="button">Sign out</button>
         </div>
       </div>
 
       <div class="panel show" id="panel-dashboard">
         <div class="admin-stats" id="statsGrid"></div>
-        <div class="admin-card">
-          <h3 style="margin-bottom:10px">Welcome</h3>
-          <p style="color:#5a5252;font-family:system-ui,sans-serif;font-size:.92rem;margin:0">Use this dashboard to manage website content, applications, donations, events, products, and reports. All actions are recorded in the audit log.</p>
+        <div class="admin-card admin-welcome">
+          <h3>Welcome</h3>
+          <p>Use this dashboard to manage website content, applications, donations, events, products, and reports. All actions are recorded in the audit log.</p>
         </div>
       </div>
 
-      <div class="panel" id="panel-programs"><div class="panel-head"><h2>Programs</h2><button class="btn btn-primary btn-sm" id="newProgramBtn">New Program</button></div><div id="programFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody id="programsTable"></tbody></table></div></div>
+      <div class="panel" id="panel-programs"><div class="panel-head"><h2>Programs</h2><button class="btn btn-primary btn-sm" id="newProgramBtn" type="button">New Program</button></div><div id="programFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody id="programsTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-projects"><div class="panel-head"><h2>Projects</h2><button class="btn btn-primary btn-sm" id="newProjectBtn">New Project</button></div><div id="projectFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Category</th><th>Location</th><th>Actions</th></tr></thead><tbody id="projectsTable"></tbody></table></div></div>
+      <div class="panel" id="panel-projects"><div class="panel-head"><h2>Projects</h2><button class="btn btn-primary btn-sm" id="newProjectBtn" type="button">New Project</button></div><div id="projectFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Category</th><th>Location</th><th>Actions</th></tr></thead><tbody id="projectsTable"></tbody></table></div></div>
 
       <div class="panel" id="panel-donations"><div class="panel-head"><h2>Donations / Pledges</h2></div><div class="table-wrap"><table><thead><tr><th>Ref</th><th>Donor</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="donationsTable"></tbody></table></div></div>
 
@@ -114,23 +132,23 @@
 
       <div class="panel" id="panel-partnerships"><div class="panel-head"><h2>Partnership Inquiries</h2></div><div class="table-wrap"><table><thead><tr><th>Organization</th><th>Contact</th><th>Type</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="partnershipsTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-events"><div class="panel-head"><h2>Events</h2><button class="btn btn-primary btn-sm" id="newEventBtn">New Event</button></div><div id="eventFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Location</th><th>Actions</th></tr></thead><tbody id="eventsTable"></tbody></table></div></div>
+      <div class="panel" id="panel-events"><div class="panel-head"><h2>Events</h2><button class="btn btn-primary btn-sm" id="newEventBtn" type="button">New Event</button></div><div id="eventFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Location</th><th>Actions</th></tr></thead><tbody id="eventsTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-news"><div class="panel-head"><h2>News</h2><button class="btn btn-primary btn-sm" id="newNewsBtn">New News</button></div><div id="newsFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="newsTable"></tbody></table></div></div>
+      <div class="panel" id="panel-news"><div class="panel-head"><h2>News</h2><button class="btn btn-primary btn-sm" id="newNewsBtn" type="button">New News</button></div><div id="newsFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="newsTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-stories"><div class="panel-head"><h2>Stories</h2><button class="btn btn-primary btn-sm" id="newStoryBtn">New Story</button></div><div id="storyFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Consent</th><th>Safeguarding</th><th>Status</th><th>Actions</th></tr></thead><tbody id="storiesTable"></tbody></table></div></div>
+      <div class="panel" id="panel-stories"><div class="panel-head"><h2>Stories</h2><button class="btn btn-primary btn-sm" id="newStoryBtn" type="button">New Story</button></div><div id="storyFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Consent</th><th>Safeguarding</th><th>Status</th><th>Actions</th></tr></thead><tbody id="storiesTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-media"><div class="panel-head"><h2>Media</h2><button class="btn btn-primary btn-sm" id="newMediaBtn">Add Media</button></div><div id="mediaFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Kind</th><th>Category</th><th>Visible</th><th>Actions</th></tr></thead><tbody id="mediaTable"></tbody></table></div></div>
+      <div class="panel" id="panel-media"><div class="panel-head"><h2>Media</h2><button class="btn btn-primary btn-sm" id="newMediaBtn" type="button">Add Media</button></div><div id="mediaFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Kind</th><th>Category</th><th>Visible</th><th>Actions</th></tr></thead><tbody id="mediaTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-impact"><div class="panel-head"><h2>Impact Statistics</h2><button class="btn btn-primary btn-sm" id="newImpactBtn">New Stat</button></div><div id="impactFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Label</th><th>Value</th><th>Period</th><th>Verification</th><th>Public</th><th>Actions</th></tr></thead><tbody id="impactTable"></tbody></table></div></div>
+      <div class="panel" id="panel-impact"><div class="panel-head"><h2>Impact Statistics</h2><button class="btn btn-primary btn-sm" id="newImpactBtn" type="button">New Stat</button></div><div id="impactFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Label</th><th>Value</th><th>Period</th><th>Verification</th><th>Public</th><th>Actions</th></tr></thead><tbody id="impactTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-leadership"><div class="panel-head"><h2>Leadership</h2><button class="btn btn-primary btn-sm" id="newLeaderBtn">Add Leader</button></div><div id="leaderFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Position</th><th>Visible</th><th>Actions</th></tr></thead><tbody id="leadershipTable"></tbody></table></div></div>
+      <div class="panel" id="panel-leadership"><div class="panel-head"><h2>Leadership</h2><button class="btn btn-primary btn-sm" id="newLeaderBtn" type="button">Add Leader</button></div><div id="leaderFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Position</th><th>Visible</th><th>Actions</th></tr></thead><tbody id="leadershipTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-products"><div class="panel-head"><h2>Products</h2><button class="btn btn-primary btn-sm" id="newProductBtn">New Product</button></div><div id="productFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Price</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
+      <div class="panel" id="panel-products"><div class="panel-head"><h2>Products</h2><button class="btn btn-primary btn-sm" id="newProductBtn" type="button">New Product</button></div><div id="productFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Price</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div></div>
 
       <div class="panel" id="panel-orders"><div class="panel-head"><h2>Orders</h2></div><div class="table-wrap"><table><thead><tr><th>Ref</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="ordersTable"></tbody></table></div></div>
 
-      <div class="panel" id="panel-reports"><div class="panel-head"><h2>Reports & Documents</h2><button class="btn btn-primary btn-sm" id="newReportBtn">New Report</button></div><div id="reportFormWrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Period</th><th>Public</th><th>Actions</th></tr></thead><tbody id="reportsTable"></tbody></table></div></div>
+      <div class="panel" id="panel-reports"><div class="panel-head"><h2>Reports &amp; Documents</h2><button class="btn btn-primary btn-sm" id="newReportBtn" type="button">New Report</button></div><div id="reportFormWrap" class="form-panel-wrap"></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Period</th><th>Public</th><th>Actions</th></tr></thead><tbody id="reportsTable"></tbody></table></div></div>
 
       <div class="panel" id="panel-contacts"><div class="panel-head"><h2>Contact Messages</h2></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Subject</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="contactsTable"></tbody></table></div></div>
 
@@ -152,20 +170,26 @@
             <div><label>Donation Number (Mobile Money)</label><input name="donation_number"></div>
             <div><label>Donation Name</label><input name="donation_name"></div>
             <div class="full"><label>Google Maps Embed URL</label><input name="map_embed"></div>
-            <div class="full form-actions"><button class="btn btn-primary" type="submit">Save Settings</button><span id="settingsMsg" style="font-size:.85rem;color:#666"></span></div>
+            <div class="full form-actions">
+              <div class="form-action-buttons"><button class="btn btn-primary" type="submit">Save Settings</button></div>
+              <span id="settingsMsg" class="form-note"></span>
+            </div>
           </form>
         </div>
       </div>
 
       <div class="panel" id="panel-users"><div class="panel-head"><h2>Users (Founder only)</h2></div>
-        <div id="userFormWrap" class="admin-card" style="margin-bottom:18px">
-          <h3 style="margin-bottom:12px">Create Admin User</h3>
+        <div id="userFormWrap" class="admin-card form-panel-wrap">
+          <h3>Create Admin User</h3>
           <form id="userForm" class="admin-form">
             <div><label>Name</label><input name="name" required></div>
             <div><label>Email</label><input name="email" type="email" required></div>
             <div><label>Password (min 10 chars)</label><input name="password" type="password" minlength="10" required></div>
             <div><label>Role</label><select name="role"><option value="chairperson">Chairperson / Administrator</option><option value="founder">Founder / Administrator</option></select></div>
-            <div class="full form-actions"><button class="btn btn-primary" type="submit">Create User</button><span id="userMsg" style="font-size:.85rem;color:#666"></span></div>
+            <div class="full form-actions">
+              <div class="form-action-buttons"><button class="btn btn-primary" type="submit">Create User</button></div>
+              <span id="userMsg" class="form-note"></span>
+            </div>
           </form>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Actions</th></tr></thead><tbody id="usersTable"></tbody></table></div>
