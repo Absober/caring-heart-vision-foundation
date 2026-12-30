@@ -62,11 +62,25 @@ The Next.js dev server proxies `/api/*` to `http://127.0.0.1:8000` by default (c
 3. Create the first founder account (strong password, min 10 chars).
 4. Sign in.
 
-To reset local admin access (development only): stop the backend and delete the SQLite DB (`backend/data/chvf.db` or the path in `CHVF_DB_PATH`), then restart and run setup again.
+## Forgot admin password / recover access
+Do **not** delete the SQLite database - that would erase real site data. Use one of these safe options:
+
+1. **Forgot password on `/admin`** (recommended): click **Forgot password?**, enter the administrator email, and you will receive a single-use code valid for 30 minutes. Enter the code together with a new password (minimum 10 characters), then sign in.
+   - With SMTP configured, the code is emailed.
+   - When running locally without SMTP, the code is displayed on screen **only for loopback requests** (`127.0.0.1` / `localhost`). Set `CHVF_DISABLE_LOCAL_RESET=1` to disable on-screen codes on a public deployment.
+   - Requests are rate-limited, reset codes are stored as SHA-256 hashes and expire after one use, and all active admin sessions are signed out on reset.
+2. **Offline local recovery tool** (requires access to the server's database file):
+   ```bash
+   cd backend
+   python reset_admin_password.py --email nehemia@gmail.com
+   # you will be prompted securely for the new password
+   ```
 
 ## Configuration
-- `CHVF_DB_PATH` — optional SQLite database path (default: `backend/data/chvf.db`)
-- `BACKEND_URL` — frontend proxy target for `/api` (default: `http://127.0.0.1:8000`)
+- `CHVF_DB_PATH` - optional SQLite database path (default: `backend/data/chvf.db`)
+- `BACKEND_URL` - frontend proxy target for `/api` (default: `http://127.0.0.1:8000`)
+- `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_TLS`, `SMTP_SSL` - optional SMTP settings for emailing admin password reset codes
+- `CHVF_DISABLE_LOCAL_RESET=1` - disable showing reset codes on screen for local requests
 
 ## Safety / integrity
 - No fabricated beneficiaries, donations, impact numbers, or leadership names are shown publicly by default.

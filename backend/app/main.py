@@ -1,8 +1,14 @@
+import hashlib
 import json
 import os
 import random
+import secrets
+import smtplib
 import sqlite3
+import ssl
+import time
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Any, Optional
 
@@ -574,6 +580,93 @@ async def orders(request: Request):
         conn.close()
 
 # ---------- AUTH ----------
+_LOOPBACK = {"127.0.0.1", "::1", "localhost", "testclient"}
+_RESET_ATTEMPTS: dict[str, list[float]] = {}
+
+
+def client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.headers.get("x-real-ip", "").strip() or (request.client.host if request.client else "")
+
+
+def is_local_request(request: Request) -> bool:
+    """Only true when every hop is loopback and local code display is not disabled."""
+    if os.environ.get("CHVF_DISABLE_LOCAL_RESET", "").strip().lower() in ("1", "true", "yes"):
+        return False
+    host = request.client.host if request.client else ""
+    if host not in _LOOPBACK:
+        return False
+    forwarded = []
+    for header in ("x-forwarded-for", "x-real-ip"):
+        val = request.headers.get(header, "")
+        forwarded.extend(p.strip() for p in val.split(",") if p.strip())
+    return all(ip in _LOOPBACK for ip in forwarded)
+
+
+def reset_rate_ok(email: str, ip: str) -> bool:
+    now = time.time()
+    key = (email + "|" + ip).lower()
+    hits = [t for t in _RESET_ATTEMPTS.get(key, []) if now - t < 900]
+    if len(hits) >= 5:
+        _RESET_ATTEMPTS[key] = hits
+        return False
+    hits.append(now)
+    _RESET_ATTEMPTS[key] = hits
+    if len(_RESET_ATTEMPTS) > 500:
+        for k, v in list(_RESET_ATTEMPTS.items()):
+            if not [t for t in v if now - t < 900]:
+                _RESET_ATTEMPTS.pop(k, None)
+    return True
+
+
+def send_reset_email(to_email: str, token: str, ip: str) -> bool:
+    host = os.environ.get("SMTP_HOST", "").strip()
+    if not host:
+        return False
+    user = os.environ.get("SMTP_USER", "").strip()
+    password = os.environ.get("SMTP_PASS", "").strip()
+    sender = os.environ.get("SMTP_FROM", "").strip() or user or "no-reply@caringheartvision.org"
+    port = int(os.environ.get("SMTP_PORT", "587") or "587")
+    use_ssl = os.environ.get("SMTP_SSL", "").strip().lower() in ("1", "true", "yes")
+    use_tls = os.environ.get("SMTP_TLS", "1").strip().lower() not in ("0", "false", "no")
+    msg = EmailMessage()
+    msg["Subject"] = "Caring Heart Vision Foundation - Admin Password Reset"
+    msg["From"] = sender
+    msg["To"] = to_email
+    msg.set_content(
+        "A password reset was requested for your Caring Heart Vision Foundation administrator account.\n\n"
+        f"One-time reset code: {token}\n"
+        "This code expires in 30 minutes and can be used only once.\n"
+        "Enter it on the Admin Portal's 'Forgot password?' screen along with your new password (minimum 10 characters).\n\n"
+        "If you did not request this, you can ignore this message.\n\n"
+        "--- Kiswahili ---\n"
+        "Ombi la kuweka upya nenosiri la akaunti ya msimamizi wa Caring Heart Vision Foundation liliwasilishwa.\n\n"
+        f"Msimbo wa mara moja: {token}\n"
+        "Msimbo huu unamalizika baada ya dakika 30 na unaweza kutumika mara moja tu.\n"
+        "Weka msimbo huu kwenye ukurasa wa 'Umesahau nenosiri?' pamoja na nenosiri lako jipya (angalau vibambo 10).\n\n"
+        "Ikiwa hukuomba hii, unaweza kupuuza ujumbe huu.\n"
+    )
+    try:
+        if use_ssl:
+            with smtplib.SMTP_SSL(host, port, timeout=10, context=ssl.create_default_context()) as smtp:
+                if user:
+                    smtp.login(user, password)
+                smtp.send_message(msg)
+        else:
+            with smtplib.SMTP(host, port, timeout=10) as smtp:
+                if use_tls:
+                    smtp.starttls(context=ssl.create_default_context())
+                if user:
+                    smtp.login(user, password)
+                smtp.send_message(msg)
+        return True
+    except Exception as e:
+        print(f"[password-reset] Email delivery failed: {type(e).__name__}")
+        return False
+
+
 @app.get("/api/auth/status")
 def auth_status():
     conn = db()
@@ -660,6 +753,69 @@ def auth_me(request: Request):
         sid = request.cookies.get("chvf_session")
         csrf = one(conn, "SELECT csrf_token FROM sessions WHERE id=?", (sid,))
         return ok({"user": user, "csrf": (csrf["csrf_token"] if csrf else "")})
+    finally:
+        conn.close()
+
+
+@app.post("/api/auth/password-reset/request")
+async def auth_password_reset_request(request: Request):
+    b = await body(request)
+    email = S(b, "email", 120).lower()
+    ip = client_ip(request)
+    if not is_email(email):
+        return bad("Enter a valid administrator email address.")
+    if not reset_rate_ok(email, ip):
+        return bad("Too many reset requests. Please wait a few minutes and try again.", 429)
+    conn = db()
+    try:
+        user = one(conn, "SELECT id,name,email,is_active FROM users WHERE email=?", (email,))
+        emailed = False
+        local_code = ""
+        if user and int(user["is_active"]):
+            token = secrets.token_urlsafe(32)
+            token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+            expires = (datetime.utcnow() + timedelta(minutes=30)).strftime("%Y-%m-%d %H:%M:%S")
+            exec_sql(conn, "UPDATE password_reset_tokens SET used_at=? WHERE user_id=? AND used_at IS NULL", (now_iso(), user["id"]))
+            exec_sql(conn, "INSERT INTO password_reset_tokens(user_id,token_hash,expires_at,ip) VALUES(?,?,?,?)",
+                     (user["id"], token_hash, expires, ip))
+            audit(conn, user["id"], "auth.reset_requested", "user", str(user["id"]), "Password reset code issued", ip)
+            emailed = send_reset_email(user["email"], token, ip)
+            if not emailed and is_local_request(request):
+                local_code = token
+        message = ("If an administrator account exists for that email, a one-time reset code has been issued. "
+                   "/ Ikiakaunti ya msimamizi ipo kwa barua pepe hiyo, msimbo wa mara moja umetolewa.")
+        if local_code:
+            message += " Email delivery is not configured, so your code is shown below (local access only)."
+        return ok({"message": message, "emailSent": emailed, "localCode": local_code})
+    finally:
+        conn.close()
+
+
+@app.post("/api/auth/password-reset/confirm")
+async def auth_password_reset_confirm(request: Request):
+    b = await body(request)
+    email = S(b, "email", 120).lower()
+    token = S(b, "token", 200)
+    password = str(b.get("new_password") or "")
+    if not is_email(email) or not token or len(password) < 10:
+        return bad("Valid email, reset code, and new password (minimum 10 characters) are required.")
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    conn = db()
+    try:
+        row = one(conn, """SELECT t.id,t.user_id,t.expires_at,t.used_at,u.email,u.is_active
+                          FROM password_reset_tokens t JOIN users u ON u.id=t.user_id
+                          WHERE t.token_hash=?""", (token_hash,))
+        if (not row or row["used_at"] or row["expires_at"] <= now_iso()
+                or not int(row["is_active"]) or row["email"].lower() != email):
+            return bad("Invalid or expired reset code. Please request a new one.", 400)
+        exec_sql(conn, "UPDATE users SET password_hash=?, updated_at=? WHERE id=?",
+                 (hash_password(password), now_iso(), row["user_id"]))
+        exec_sql(conn, "UPDATE password_reset_tokens SET used_at=? WHERE user_id=? AND used_at IS NULL",
+                 (now_iso(), row["user_id"]))
+        exec_sql(conn, "DELETE FROM sessions WHERE user_id=?", (row["user_id"],))
+        audit(conn, row["user_id"], "auth.password_reset", "user", str(row["user_id"]),
+              "Password reset completed with one-time code", client_ip(request))
+        return ok({"message": "Password updated. You can now sign in. / Nenosiri limebadilishwa. Unaweza kuingia sasa."})
     finally:
         conn.close()
 

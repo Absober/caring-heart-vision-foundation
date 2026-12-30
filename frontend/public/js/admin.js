@@ -48,6 +48,47 @@
       enterAdmin();
     } catch(err){ showMsg('#loginMsg', err.message, false); }
   });
+
+  // Forgot password: one-time code by email (or shown locally when email is not configured)
+  function showLogin(){
+    $('#forgotBlock').classList.add('hidden');
+    $('#loginBlock').classList.remove('hidden');
+  }
+  $('#forgotLink').addEventListener('click', (e)=>{
+    e.preventDefault();
+    $('#fpEmail').value = $('#liEmail').value || '';
+    $('#forgotConfirmWrap').classList.add('hidden');
+    $('#fpRequestMsg').className = 'form-msg';
+    $('#loginBlock').classList.add('hidden');
+    $('#forgotBlock').classList.remove('hidden');
+  });
+  $('#fpBackBtn').addEventListener('click', showLogin);
+  $('#forgotRequestForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    try {
+      const r = await api('/api/auth/password-reset/request',{method:'POST', body: JSON.stringify({email:$('#fpEmail').value})});
+      showMsg('#fpRequestMsg', r.data.message, true);
+      if (r.data.localCode){
+        $('#fpToken').value = r.data.localCode;
+        showMsg('#fpRequestMsg', 'Email delivery is not configured. Your one-time code is shown below (local access only). / Huduma ya barua pepe haijawekwa. Msimbo wako unaonekana hapa chini.', true);
+      }
+      $('#forgotConfirmWrap').classList.remove('hidden');
+    } catch(err){ showMsg('#fpRequestMsg', err.message, false); }
+  });
+  $('#forgotConfirmForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const p1 = $('#fpNewPass').value, p2 = $('#fpConfirmPass').value;
+    if (p1 !== p2){ showMsg('#fpConfirmMsg', 'Passwords do not match. / Nenosiri hazilingani.', false); return; }
+    try {
+      const r = await api('/api/auth/password-reset/confirm',{method:'POST', body: JSON.stringify({email:$('#fpEmail').value,token:$('#fpToken').value,new_password:p1})});
+      $('#liEmail').value = $('#fpEmail').value;
+      $('#liPass').value = '';
+      $('#fpNewPass').value = ''; $('#fpConfirmPass').value = ''; $('#fpToken').value = '';
+      $('#forgotConfirmWrap').classList.add('hidden');
+      showLogin();
+      showMsg('#loginMsg', r.data.message, true);
+    } catch(err){ showMsg('#fpConfirmMsg', err.message, false); }
+  });
   $('#logoutBtn').addEventListener('click', async ()=>{ try{ await api('/api/auth/logout',{method:'POST', body:'{}'});}catch(e){} location.reload(); });
 
   function enterAdmin(){

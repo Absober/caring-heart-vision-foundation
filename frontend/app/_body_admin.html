@@ -22,9 +22,31 @@
         <form id="loginForm">
           <div class="field"><label>Email</label><input id="liEmail" type="email" required autocomplete="username"></div>
           <div class="field mt-16"><label>Password</label><input id="liPass" type="password" required autocomplete="current-password"></div>
+          <div class="login-links"><a href="#" id="forgotLink">Forgot password?</a></div>
           <div class="form-actions"><button class="btn btn-primary" type="submit">Sign In</button></div>
           <div class="form-msg" id="loginMsg"></div>
         </form>
+      </div>
+      <div id="forgotBlock" class="hidden">
+        <h1>Reset admin password</h1>
+        <p>Enter your administrator email to receive a one-time reset code. The code expires in 30 minutes.</p>
+        <form id="forgotRequestForm">
+          <div class="field"><label>Admin email</label><input id="fpEmail" type="email" required autocomplete="email"></div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Send Reset Code</button>
+            <button class="btn btn-outline" type="button" id="fpBackBtn">Back to Sign In</button>
+          </div>
+          <div class="form-msg" id="fpRequestMsg"></div>
+        </form>
+        <div id="forgotConfirmWrap" class="hidden" style="margin-top:22px;border-top:1px dashed var(--line);padding-top:20px">
+          <form id="forgotConfirmForm">
+            <div class="field"><label>One-time reset code</label><input id="fpToken" required autocomplete="one-time-code" placeholder="Paste your code here"></div>
+            <div class="field mt-16"><label>New password (min 10 characters)</label><input id="fpNewPass" type="password" minlength="10" required autocomplete="new-password"></div>
+            <div class="field mt-16"><label>Confirm new password</label><input id="fpConfirmPass" type="password" minlength="10" required autocomplete="new-password"></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Set New Password</button></div>
+            <div class="form-msg" id="fpConfirmMsg"></div>
+          </form>
+        </div>
       </div>
       <p style="margin-top:18px;font-size:.82rem"><a href="/">← Back to website</a></p>
     </div>
