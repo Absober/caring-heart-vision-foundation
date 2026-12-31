@@ -62,6 +62,29 @@ The Next.js dev server proxies `/api/*` to `http://127.0.0.1:8000` by default (c
 3. Create the first founder account (strong password, min 10 chars).
 4. Sign in.
 
+## Collaborator access (GitHub)
+
+The repository is public, so every collaborator can see all code and changes on `main`. To give a GitHub collaborator access to the **admin portal**, use either of these paths:
+
+**Path A — Founder-created admin account (works immediately, no extra setup):**
+1. The founder signs in at `/admin` and opens **Administration → Users**.
+2. Create a user with the `chairperson` role using the collaborator's name and email, and share the temporary password securely.
+3. The collaborator signs in at `/admin` with email and password. `chairperson` can manage all content and review submissions; only `founder` can create/disable admin users.
+
+**Path B — Sign in with GitHub (optional, for live GitHub collaborators):**
+1. In the GitHub organization/account that owns `Absober/caring-heart-vision-foundation`, create a **GitHub OAuth App**:
+   - Homepage URL: your deployed site URL (e.g. `http://127.0.0.1:3000` locally)
+   - Authorization callback URL: `http://127.0.0.1:3000/api/auth/github/callback` (or your deployed origin + `/api/auth/github/callback`; set `CHVF_OAUTH_REDIRECT_URI` if the callback is served by a different origin)
+   - Do **not** grant organization SSO unless all intended collaborators are approved.
+2. Set the backend environment variables (never commit them):
+   - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
+   - `CHVF_PUBLIC_ORIGIN` (your public site origin, e.g. `https://your-domain`)
+   - `CHVF_OAUTH_REDIRECT_URI` (optional exact callback URL registered in the OAuth App)
+   - `GITHUB_ADMIN_REPO` (default `Absober/caring-heart-vision-foundation`)
+   - `CHVF_ADMIN_GITHUB_USERS` (optional comma-separated allowlist of GitHub logins; leave unset to allow all collaborators of `GITHUB_ADMIN_REPO`)
+3. Restart the backend. The **Sign in with GitHub** button appears on `/admin` only when OAuth is configured.
+4. On sign-in, the backend verifies the account is an actual collaborator of `GITHUB_ADMIN_REPO` via GitHub's API (204 response), creates or links a local `chairperson` user, starts an HttpOnly session with CSRF protection, and records the login in the audit log. Disabled accounts and non-collaborators are denied.
+
 ## Forgot admin password / recover access
 Do **not** delete the SQLite database - that would erase real site data. Use one of these safe options:
 
@@ -81,6 +104,9 @@ Do **not** delete the SQLite database - that would erase real site data. Use one
 - `BACKEND_URL` - frontend proxy target for `/api` (default: `http://127.0.0.1:8000`)
 - `SMTP_HOST`, `SMTP_PORT` (default 587), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_TLS`, `SMTP_SSL` - optional SMTP settings for emailing admin password reset codes
 - `CHVF_DISABLE_LOCAL_RESET=1` - disable showing reset codes on screen for local requests
+- `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` - optional GitHub OAuth App credentials for collaborator admin sign-in
+- `GITHUB_ADMIN_REPO` - repository whose collaborators may sign in (default `Absober/caring-heart-vision-foundation`)
+- `CHVF_PUBLIC_ORIGIN`, `CHVF_OAUTH_REDIRECT_URI`, `CHVF_ADMIN_GITHUB_USERS` - optional OAuth origin, callback URL override, and login allowlist
 
 ## Safety / integrity
 - No fabricated beneficiaries, donations, impact numbers, or leadership names are shown publicly by default.

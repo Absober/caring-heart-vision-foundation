@@ -24,6 +24,11 @@
       const status = await api('/api/auth/status');
       if(!status.data.hasUsers){ $('#setupBlock').classList.remove('hidden'); $('#loginBlock').classList.add('hidden'); }
       else { $('#setupBlock').classList.add('hidden'); $('#loginBlock').classList.remove('hidden'); }
+      const gh = $('#githubLoginBlock');
+      if(gh){
+        if(status.data.githubOAuth){ gh.classList.remove('hidden'); $('#githubRepoName').textContent = status.data.githubRepo || ''; }
+        else gh.classList.add('hidden');
+      }
       const me = await api('/api/auth/me');
       state.user = me.data.user; state.csrf = me.data.csrf || '';
       enterAdmin();

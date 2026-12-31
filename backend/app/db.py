@@ -9,6 +9,7 @@ SCHEMA_SQL = r"""
             email TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL CHECK(role IN ('founder','chairperson')),
+            github_login TEXT,
             is_active INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL DEFAULT (datetime('now')),
             updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -366,6 +367,10 @@ def connect(db_path: Path) -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_SQL)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+    if "github_login" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN github_login TEXT")
+    conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_github_login ON users(github_login) WHERE github_login IS NOT NULL")
     conn.commit()
 
 

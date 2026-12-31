@@ -7,6 +7,9 @@ import smtplib
 import sqlite3
 import ssl
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from pathlib import Path
@@ -14,7 +17,7 @@ from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from .db import connect, init_db, resolve_db_path, seed_db
 from .security import clean, hash_password, is_email, new_token, verify_password
@@ -35,6 +38,25 @@ app.add_middleware(
 )
 
 DB_PATH = resolve_db_path()
+
+# Optional GitHub OAuth for repository collaborators (no credentials in source)
+GITHUB_CLIENT_ID = os.environ.get("GITHUB_CLIENT_ID", "").strip()
+GITHUB_CLIENT_SECRET = os.environ.get("GITHUB_CLIENT_SECRET", "").strip()
+GITHUB_ADMIN_REPO = os.environ.get("GITHUB_ADMIN_REPO", "Absober/caring-heart-vision-foundation").strip()
+GITHUB_ADMIN_ALLOWLIST = {
+    x.strip().lower()
+    for x in os.environ.get("CHVF_ADMIN_GITHUB_USERS", "").split(",")
+    if x.strip()
+}
+GITHUB_OAUTH_ENABLED = bool(GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET)
+OAUTH_ORIGINS = {
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:5099",
+    "http://127.0.0.1:5099",
+}
+if os.environ.get("CHVF_PUBLIC_ORIGIN", "").strip():
+    OAUTH_ORIGINS.add(os.environ["CHVF_PUBLIC_ORIGIN"].strip().rstrip("/"))
 
 
 def db() -> sqlite3.Connection:
@@ -672,7 +694,154 @@ def auth_status():
     conn = db()
     try:
         count = int(scalar(conn, "SELECT COUNT(*) FROM users"))
-        return ok({"hasUsers": count > 0})
+        return ok({
+            "hasUsers": count > 0,
+            "githubOAuth": GITHUB_OAUTH_ENABLED,
+            "githubRepo": GITHUB_ADMIN_REPO,
+        })
+    finally:
+        conn.close()
+
+
+def _oauth_redirect_uri(request: Request) -> str:
+    configured = os.environ.get("CHVF_OAUTH_REDIRECT_URI", "").strip()
+    if configured:
+        return configured
+    origin = (request.headers.get("origin") or "").strip().rstrip("/")
+    if origin not in OAUTH_ORIGINS:
+        referer = (request.headers.get("referer") or "").strip()
+        parsed = urllib.parse.urlparse(referer)
+        candidate = (parsed.scheme + "://" + parsed.netloc).rstrip("/") if parsed.scheme and parsed.netloc else ""
+        if candidate in OAUTH_ORIGINS:
+            origin = candidate
+    if origin in OAUTH_ORIGINS:
+        return origin + "/api/auth/github/callback"
+    return str(request.base_url).rstrip("/") + "/api/auth/github/callback"
+
+
+def _github_http(url: str, token: str = "", data: Optional[dict] = None, method: Optional[str] = None):
+    headers = {"Accept": "application/json", "User-Agent": "chvf-admin"}
+    payload = None
+    if data is not None:
+        payload = urllib.parse.urlencode(data).encode("utf-8")
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(url, data=payload, headers=headers, method=method or ("POST" if data is not None else "GET"))
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            raw = resp.read().decode("utf-8", "replace")
+            parsed = json.loads(raw) if raw.strip().startswith(("{", "[")) else None
+            return int(resp.status), parsed
+    except urllib.error.HTTPError as exc:
+        return int(exc.code), None
+    except Exception:
+        return 0, None
+
+
+def _auth_page(title: str, message: str, success: bool = False) -> HTMLResponse:
+    color = "#1f6a3a" if success else "#a12a2a"
+    html = (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>CHVF Admin Portal</title>'
+        '<link rel="stylesheet" href="/css/styles.css">'
+        '</head><body class="login-shell"><div class="login-card">'
+        '<div class="brand"><div class="brand-mark" aria-hidden="true">♥</div>'
+        '<div class="brand-name">Caring Heart Vision<span>Admin Portal</span></div></div>'
+        f'<h1 style="font-size:1.5rem;color:{color}">{title}</h1>'
+        f'<p>{message}</p>'
+        '<div class="form-actions"><a class="btn btn-primary" href="/admin">Back to Admin Portal</a></div>'
+        '</div></body></html>'
+    )
+    resp = HTMLResponse(html, status_code=200 if success else 403)
+    resp.delete_cookie("chvf_oauth_state", path="/")
+    return resp
+
+
+@app.get("/api/auth/github/start")
+def github_auth_start(request: Request):
+    if not GITHUB_OAUTH_ENABLED:
+        return bad("GitHub sign-in is not configured on this server.", 503)
+    state = new_token()
+    params = urllib.parse.urlencode({
+        "client_id": GITHUB_CLIENT_ID,
+        "redirect_uri": _oauth_redirect_uri(request),
+        "scope": "read:user",
+        "state": state,
+    })
+    resp = RedirectResponse("https://github.com/login/oauth/authorize?" + params, status_code=302)
+    resp.set_cookie("chvf_oauth_state", state, httponly=True, samesite="lax", max_age=600, path="/")
+    return resp
+
+
+@app.get("/api/auth/github/callback")
+def github_auth_callback(request: Request, code: str = "", state: str = "", error: str = ""):
+    if not GITHUB_OAUTH_ENABLED:
+        return bad("GitHub sign-in is not configured on this server.", 503)
+    if error:
+        return _auth_page("Sign-in cancelled", "GitHub authorization was not completed.")
+    expected = request.cookies.get("chvf_oauth_state", "")
+    if not state or not expected or not hmac_compare(expected, state):
+        return _auth_page("Sign-in failed", "Invalid or expired sign-in state. Please try again.")
+    if not code:
+        return _auth_page("Sign-in failed", "No authorization code was received from GitHub.")
+
+    status, token_data = _github_http("https://github.com/login/oauth/access_token", data={
+        "client_id": GITHUB_CLIENT_ID,
+        "client_secret": GITHUB_CLIENT_SECRET,
+        "code": code,
+        "redirect_uri": _oauth_redirect_uri(request),
+    })
+    token = str((token_data or {}).get("access_token") or "")
+    if status != 200 or not token:
+        return _auth_page("Sign-in failed", "Could not complete GitHub authorization.")
+
+    status, gh_user = _github_http("https://api.github.com/user", token=token)
+    login = str((gh_user or {}).get("login") or "").strip().lower()
+    if status != 200 or not login:
+        return _auth_page("Sign-in failed", "Could not read your GitHub account.")
+
+    if GITHUB_ADMIN_ALLOWLIST and login not in GITHUB_ADMIN_ALLOWLIST:
+        return _auth_page("Access denied", "This GitHub account is not on the administrator allowlist.")
+
+    collaborator_path = urllib.parse.quote(GITHUB_ADMIN_REPO, safe="/") + "/collaborators/" + urllib.parse.quote(login, safe="")
+    collab_status, _ = _github_http("https://api.github.com/repos/" + collaborator_path, token=token)
+    if collab_status != 204:
+        return _auth_page("Access denied", "Admin access is limited to collaborators of " + GITHUB_ADMIN_REPO + ".")
+
+    conn = db()
+    try:
+        user = one(conn, "SELECT id,name,email,role,is_active FROM users WHERE github_login=?", (login,))
+        if not user:
+            email = str((gh_user or {}).get("email") or "").strip().lower()
+            if not email or not is_email(email):
+                email = f"{login}@users.noreply.github.com"
+            existing = one(conn, "SELECT id,name,email,role,is_active FROM users WHERE email=?", (email,))
+            if existing:
+                user = existing
+                exec_sql(conn, "UPDATE users SET github_login=? WHERE id=?", (login, user["id"]))
+            else:
+                name = clean(str((gh_user or {}).get("name") or login), 120) or login
+                exec_sql(conn,
+                         "INSERT INTO users(name,email,password_hash,role,github_login) VALUES(?,?,?,?,?)",
+                         (name, email, hash_password(new_token()), "chairperson", login))
+                user = one(conn, "SELECT id,name,email,role,is_active FROM users WHERE github_login=?", (login,))
+        if not user or not int(user["is_active"]):
+            return _auth_page("Access denied", "This administrator account is disabled.")
+
+        sid = new_token()
+        csrf = new_token()
+        expires = (datetime.utcnow() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
+        exec_sql(conn, "INSERT INTO sessions(id,user_id,csrf_token,expires_at) VALUES(?,?,?,?)",
+                 (sid, user["id"], csrf, expires))
+        audit(conn, user["id"], "auth.github_login", "user", str(user["id"]),
+              "GitHub collaborator signed in (" + login + ")",
+              request.client.host if request.client else "")
+        resp = RedirectResponse("/admin", status_code=302)
+        resp.set_cookie("chvf_session", sid, httponly=True, samesite="lax", max_age=8 * 3600, path="/")
+        resp.delete_cookie("chvf_oauth_state", path="/")
+        return resp
     finally:
         conn.close()
 
